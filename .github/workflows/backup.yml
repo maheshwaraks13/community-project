@@ -1,0 +1,34 @@
+name: Nightly Supabase Postgres Backup
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # Runs daily at 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Run pg_dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL secret is not set."
+            exit 1
+          fi
+          mkdir -p backups
+          TIMESTAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl | gzip > "backups/rwh-backup-${TIMESTAMP}.sql.gz"
+
+      - name: Upload backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: backups/*.sql.gz
+          retention-days: 30

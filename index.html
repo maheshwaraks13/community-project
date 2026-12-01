@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainwater Harvesting Planner</title>
+<style>
+/* ===== CSS CUSTOM PROPERTIES ===== */
+:root {
+  --accent: #2a9d8f;
+  --accent-dark: #1e7268;
+  --accent-light: #4db6a9;
+  --bg: #f5f7f9;
+  --bg2: #ffffff;
+  --bg3: #eef1f4;
+  --text: #1a2332;
+  --text2: #4a5568;
+  --text3: #718096;
+  --border: #d1d9e0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --green: #38a169;
+  --yellow: #d69e2e;
+  --red: #e53e3e;
+  --chart-bar1: #2a9d8f;
+  --chart-bar2: #e9c46a;
+  --chart-line: #e76f51;
+  --chart-bg: #ffffff;
+  --chart-grid: #e2e8f0;
+  --chart-text: #4a5568;
+  --tab-active-bg: #2a9d8f;
+  --tab-active-text: #ffffff;
+  --tab-bg: #eef1f4;
+  --tab-text: #4a5568;
+  --input-bg: #ffffff;
+  --input-border: #d1d9e0;
+  --score-bar-bg: #e2e8f0;
+  --mild: #38a169;
+  --moderate: #d69e2e;
+  --severe: #e53e3e;
+  --extreme: #9b2c2c;
+}
+[data-theme="dark"] {
+  --bg: #0f1923;
+  --bg2: #1a2535;
+  --bg3: #243040;
+  --text: #e8edf2;
+  --text2: #a0aec0;
+  --text3: #718096;
+  --border: #2d3f52;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --chart-bg: #1a2535;
+  --chart-grid: #2d3f52;
+  --chart-text: #a0aec0;
+  --tab-bg: #243040;
+  --tab-text: #a0aec0;
+  --input-bg: #1a2535;
+  --input-border: #2d3f52;
+  --score-bar-bg: #2d3f52;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.3s, color 0.3s;
+}
+.main-wrap { flex: 1; }
+/* ===== HEADER ===== */
+.header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header h1 { font-size: 1rem; font-weight: 700; color: var(--accent); line-height: 1.3; }
+.header-sub { font-size: 0.72rem; color: var(--text2); }
+.theme-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  min-height: 40px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.theme-btn:hover { background: var(--accent); color: #fff; }
+/* ===== LAYOUT ===== */
+.app { display: grid; gap: 20px; padding: 20px; max-width: 1300px; margin: 0 auto; }
+@media(min-width:760px) { .app { grid-template-columns: 330px 1fr; } }
+/* ===== PANEL ===== */
+.panel {
+  background: var(--bg2);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  min-width: 0;
+}
+.panel-header {
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel-body { padding: 16px; }
+/* ===== FORM ===== */
+.form-group { margin-bottom: 14px; }
+label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+input[type="number"], input[type="text"], select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+input[type="number"]:focus, input[type="text"]:focus, select:focus {
+  border-color: var(--accent);
+}
+.calc-btn {
+  width: 100%;
+  min-height: 44px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 8px;
+  letter-spacing: 0.03em;
+}
+.calc-btn:hover:not(:disabled) { background: var(--accent-dark); }
+.calc-btn:active:not(:disabled) { transform: scale(0.98); }
+.calc-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+/* ===== TABS ===== */
+.tabs-wrap { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 10px 0; background: var(--bg3); border-bottom: 1px solid var(--border); }
+.tab-btn {
+  background: var(--tab-bg);
+  color: var(--tab-text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 7px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  border-bottom: none;
+}
+.tab-btn[aria-selected="true"] { background: var(--tab-active-bg); color: var(--tab-active-text); border-color: var(--accent); }
+.tab-panel { display: none; padding: 18px; }
+.tab-panel.active { display: block; }
+/* ===== SCORE BARS ===== */
+.score-big { font-size: 2.4rem; font-weight: 800; color: var(--accent); }
+.verdict { font-size: 1.1rem; font-weight: 700; margin: 6px 0 14px; }
+.sub-score { margin-bottom: 10px; }
+.sub-score-label { font-size: 0.78rem; color: var(--text2); display: flex; justify-content: space-between; margin-bottom: 3px; }
+.bar-track { height: 8px; background: var(--score-bar-bg); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+/* ===== STAT GRID ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; margin: 14px 0; }
+.stat-card { background: var(--bg3); border-radius: var(--radius-sm); padding: 10px 12px; }
+.stat-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+.stat-label { font-size: 0.72rem; color: var(--text2); }
+/* ===== TABLE ===== */
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 10px 0; }
+th { background: var(--bg3); color: var(--text2); font-weight: 700; padding: 7px 10px; text-align: left; border-bottom: 2px solid var(--border); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg3); }
+/* ===== ALERTS ===== */
+.alert { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.85rem; margin: 8px 0; font-weight: 600; }
+.alert-warn { background: #fef3c7; color: #92400e; border-left: 4px solid var(--yellow); }
+.alert-danger { background: #fee2e2; color: #991b1b; border-left: 4px solid var(--red); }
+.alert-ok { background: #d1fae5; color: #065f46; border-left: 4px solid var(--green); }
+[data-theme="dark"] .alert-warn { background: #3d2e08; color: #fef3c7; }
+[data-theme="dark"] .alert-danger { background: #3d0808; color: #fee2e2; }
+[data-theme="dark"] .alert-ok { background: #083d1e; color: #d1fae5; }
+/* ===== FORECAST TABLE ===== */
+.forecast-tbl input[type="number"] { width: 80px; min-height: 36px; padding: 4px 6px; }
+/* ===== COLLAPSIBLE ===== */
+.collapsible { margin: 14px 0; }
+.collapsible-btn {
+  width: 100%;
+  min-height: 40px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.collapsible-body { display: none; padding: 12px; background: var(--bg3); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); font-size: 0.8rem; color: var(--text2); line-height: 1.7; }
+.collapsible-body.open { display: block; }
+.collapsible-body code { background: var(--bg2); padding: 2px 5px; border-radius: 3px; font-size: 0.75rem; word-break: break-all; color: var(--accent); }
+/* ===== SECTION HEADINGS ===== */
+.section-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+/* ===== STRESS SCORE ===== */
+.stress-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 1rem;
+  margin-left: 8px;
+}
+.stress-mild { background: #d1fae5; color: #065f46; }
+.stress-mod { background: #fef3c7; color: #92400e; }
+.stress-sev { background: #fee2e2; color: #991b1b; }
+.stress-ext { background: #9b2c2c; color: #fff; }
+[data-theme="dark"] .stress-mild { background: #083d1e; color: #d1fae5; }
+[data-theme="dark"] .stress-mod { background: #3d2e08; color: #fef3c7; }
+[data-theme="dark"] .stress-sev { background: #3d0808; color: #fee2e2; }
+/* ===== SVG CHARTS ===== */
+.chart-wrap { overflow-x: auto; margin: 10px 0; }
+svg text { font-family: system-ui, -apple-system, sans-serif; }
+/* ===== PLACEHOLDER ===== */
+.placeholder { text-align: center; color: var(--text3); padding: 40px 20px; font-size: 0.9rem; }
+.placeholder-icon { font-size: 2.5rem; margin-bottom: 10px; }
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg3); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+/* ===== FORECAST TANK ===== */
+.tank-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; flex-wrap: wrap; }
+.tank-row .form-group { flex: 1; min-width: 150px; }
+/* ===== LIVE DATA & VALIDATION ===== */
+.coord-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.data-status-bar {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 14px; background:var(--bg3); border-bottom:1px solid var(--border);
+  font-size:0.76rem; color:var(--text2);
+}
+.status-pill {
+  display:inline-flex; align-items:center; gap:5px; padding:2px 9px;
+  border-radius:12px; font-weight:600; font-size:0.72rem;
+  background:var(--bg2); border:1px solid var(--border);
+}
+.status-pill.ok { color:var(--green); border-color:var(--green); }
+.status-pill.warn { color:var(--yellow); border-color:var(--yellow); }
+.status-pill.err { color:var(--red); border-color:var(--red); }
+.btn-sm {
+  background:var(--bg2); color:var(--text); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:6px 10px; min-height:36px; font-size:0.76rem;
+  font-weight:600; cursor:pointer; transition:background 0.2s;
+}
+.btn-sm:hover:not(:disabled) { background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn-sm:disabled { opacity:0.6; cursor:not-allowed; }
+.val-form-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;
+  background:var(--bg3); padding:12px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); margin-bottom:12px;
+}
+.val-form-grid .form-group { margin-bottom:0; }
+.cm-table th, .cm-table td { text-align:center; padding:6px 8px; }
+.cm-diag { background:color-mix(in srgb, var(--green) 18%, var(--bg2)); font-weight:700; }
+</style>
+<link rel="stylesheet" href="./shell.css">
+</head>
+<body>
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div>
+    <a href="#/app" style="text-decoration:none;color:inherit">
+      <h1>💧 Rainwater Harvesting Planner</h1>
+    </a>
+    <div class="header-sub">Feasibility · Yield · Summer Stress Outlook · India</div>
+  </div>
+  <div class="header-actions">
+    <span id="headerUserEmail" class="user-email-badge" style="display:none"></span>
+    <button type="button" id="accountNavBtn" class="shell-btn" style="display:none" onclick="location.hash='#/account'">Account</button>
+    <button type="button" id="logoutBtn" class="shell-btn" style="display:none">Log out</button>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <!-- ===== GLOBAL LOADING SPINNER ===== -->
+  <div id="appBootLoading" class="spinner-wrap" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div>Loading your session...</div>
+  </div>
+
+  <!-- ===== AUTH VIEW ===== -->
+  <section id="authView" class="shell-container" style="display:none" aria-label="Authentication"></section>
+
+  <!-- ===== ONBOARDING VIEW ===== -->
+  <section id="onboardingView" class="shell-container" style="display:none" aria-label="First-time setup"></section>
+
+  <!-- ===== LEGAL / ACCOUNT / 404 VIEW ===== -->
+  <section id="legalView" class="shell-container" style="display:none"></section>
+
+  <!-- ===== PLANNER SHELL (HIDDEN UNTIL SIGNED IN & ONBOARDED) ===== -->
+  <section id="plannerShell" style="display:none" aria-label="Rainwater Harvesting Planner">
+    <div class="app">
+      <!-- LEFT: INPUT PANEL -->
+      <div class="panel" style="align-self:start">
+        <div class="panel-header">
+          <span>📋 System Inputs</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="form-group">
+            <label for="city">City (or enter Lat / Lon)</label>
+            <select id="city" onchange="onCityChange()">
+              <option value="Mumbai">Mumbai</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Delhi" selected>Delhi</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Ahmedabad">Ahmedabad</option>
+              <option value="Pune">Pune</option>
+              <option value="Custom">Custom Coordinates</option>
+            </select>
+          </div>
+
+          <div class="coord-row form-group">
+            <div>
+              <label for="latInput">Latitude (°N)</label>
+              <input type="number" id="latInput" value="28.614" min="-90" max="90" step="0.001" oninput="onCoordInput()">
+            </div>
+            <div>
+              <label for="lonInput">Longitude (°E)</label>
+              <input type="number" id="lonInput" value="77.209" min="-180" max="180" step="0.001" oninput="onCoordInput()">
+            </div>
+          </div>
+          <div id="coordError" class="field-error" role="alert"></div>
+
+          <div class="form-group">
+            <label for="roofArea">Roof Area (m², 10–5000)</label>
+            <input type="number" id="roofArea" value="100" min="10" max="5000" step="1">
+            <div id="roofAreaError" class="field-error" role="alert"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="roofType">Roof Type</label>
+            <select id="roofType">
+              <option value="RCC">RCC Flat (runoff 0.90)</option>
+              <option value="Mangalore">Mangalore Tile (0.80)</option>
+              <option value="Metal">Metal Sheet (0.85)</option>
+              <option value="Thatch">Thatch (0.60)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="soilType">Soil Type</label>
+            <select id="soilType">
+              <option value="Sandy">Sandy</option>
+              <option value="Loamy" selected>Loamy</option>
+              <option value="Clay">Clay</option>
+              <option value="Rock">Rock / Hardpan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gwDepth">Groundwater Depth (m, 1–80)</label>
+            <input type="number" id="gwDepth" value="12" min="1" max="80" step="0.5">
+            <div id="gwDepthError" class="field-error" role="alert"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="persons">Household Size (persons, 1–500)</label>
+            <input type="number" id="persons" value="4" min="1" max="500" step="1">
+            <div id="personsError" class="field-error" role="alert"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="perPersonUse">Per-person Daily Use from Tank (L/person/day)</label>
+            <input type="number" id="perPersonUse" value="50" min="5" max="300" step="1">
+          </div>
+
+          <div class="form-group">
+            <label for="tankOverride">Tank Size Override (m³, 0 = auto)</label>
+            <input type="number" id="tankOverride" value="0" min="0" max="500" step="0.5">
+          </div>
+
+          <div class="form-group">
+            <label for="waterValue">Value of Water (Rs/kL)</label>
+            <input type="number" id="waterValue" value="50" min="1" max="500" step="1">
+          </div>
+
+          <button type="button" class="calc-btn" id="calcBtn" onclick="calculate(false)">⚡ Calculate</button>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="saveTitleInput">Assessment Name</label>
+              <input type="text" id="saveTitleInput" placeholder="e.g. Delhi Home 100 m²">
+              <div id="saveTitleError" class="field-error" role="alert"></div>
+            </div>
+            <button type="button" class="shell-btn shell-btn-primary" id="saveAssessmentBtn" style="width:100%">💾 Save Assessment</button>
+            <div id="saveAssessmentStatus" style="font-size:0.78rem;margin-top:6px" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: OUTPUT PANEL -->
+      <div class="panel" id="outputPanel">
+        <div id="placeholder" class="placeholder">
+          <div class="placeholder-icon">🌧️</div>
+          <div>Enter inputs and click <strong>Calculate</strong></div>
+          <div style="font-size:0.78rem;margin-top:6px;color:var(--text3)">Fetches live 20-year NASA POWER rainfall &amp; 7-day forecast</div>
+        </div>
+        <div id="liveErrorBanner" style="display:none;padding:14px"></div>
+        <div id="results" style="display:none">
+          <div id="dataStatusBar" class="data-status-bar"></div>
+          <!-- TABS -->
+          <div class="tabs-wrap" role="tablist" aria-label="Result sections">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true"  aria-controls="tab1" id="tbtn1" onclick="switchTab(1)">🏆 Feasibility</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab2" id="tbtn2" onclick="switchTab(2)">💧 Yield</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab3" id="tbtn3" onclick="switchTab(3)">🏗️ Tank &amp; Pit</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab4" id="tbtn4" onclick="switchTab(4)">📊 20-yr Sim</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab5" id="tbtn5" onclick="switchTab(5)">📈 Charts</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab6" id="tbtn6" onclick="switchTab(6)">☀️ Summer</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab7" id="tbtn7" onclick="switchTab(7)">🔮 7-Day</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab8" id="tbtn8" onclick="switchTab(8)">✅ Validation</button>
+          </div>
+          <!-- TAB PANELS -->
+          <div id="tab1" class="tab-panel active" role="tabpanel" aria-labelledby="tbtn1"></div>
+          <div id="tab2" class="tab-panel" role="tabpanel" aria-labelledby="tbtn2"></div>
+          <div id="tab3" class="tab-panel" role="tabpanel" aria-labelledby="tbtn3"></div>
+          <div id="tab4" class="tab-panel" role="tabpanel" aria-labelledby="tbtn4"></div>
+          <div id="tab5" class="tab-panel" role="tabpanel" aria-labelledby="tbtn5"></div>
+          <div id="tab6" class="tab-panel" role="tabpanel" aria-labelledby="tbtn6"></div>
+          <div id="tab7" class="tab-panel" role="tabpanel" aria-labelledby="tbtn7"></div>
+          <div id="tab8" class="tab-panel" role="tabpanel" aria-labelledby="tbtn8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED ASSESSMENTS PANEL -->
+    <div id="savedAssessmentsPanel" class="saved-panel">
+      <div class="saved-card">
+        <div class="panel-header">
+          <span>🗂️ Saved Assessments</span>
+          <button type="button" class="btn-sm" id="refreshSavedBtn">🔄 Refresh</button>
+        </div>
+        <div class="panel-body" id="savedAssessmentsBody">
+          <div class="spinner-wrap" role="status"><div class="spinner"></div><div>Loading saved assessments...</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <span>Rainwater Harvesting Planner</span> ·
+  <a href="#/app">Planner</a>
+  <a href="#/privacy">Privacy Policy</a>
+  <a href="#/terms">Terms of Use</a>
+</footer>
+
+<script>
+// =====================================================================
+// XSS-SAFE ESCAPING HELPER
+// =====================================================================
+function esc(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, function(s) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s];
+  });
+}
+
+// =====================================================================
+// CITY COORDINATE PRESETS (India)
+// =====================================================================
+const CITY_COORDS = {
+  Mumbai:    { lat:19.076, lon:72.878 },
+  Chennai:   { lat:13.083, lon:80.271 },
+  Delhi:     { lat:28.614, lon:77.209 },
+  Bengaluru: { lat:12.972, lon:77.595 },
+  Hyderabad: { lat:17.385, lon:78.487 },
+  Kolkata:   { lat:22.573, lon:88.364 },
+  Jaipur:    { lat:26.912, lon:75.787 },
+  Ahmedabad: { lat:23.023, lon:72.571 },
+  Pune:      { lat:18.520, lon:73.857 }
+};
+
+const _rates = { tankPerM3: 3000, pitFixed: 8000, pitPerM3: 500, filterFlat: 5000 };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+const RUNOFF = { RCC:0.90, Mangalore:0.80, Metal:0.85, Thatch:0.60 };
+const INFIL = { Sandy:20, Loamy:10, Clay:2, Rock:0.5 };
+const SOIL_SCORE = { Sandy:100, Loamy:75, Clay:40, Rock:20 };
+const STD_TANKS = [0.5,1,1.5,2,3,5,7.5,10,12,15,20,25,30,40,50];
+const SUMMER = new Set([2, 3, 4]); // Mar, Apr, May
+
+function onCityChange() {
+  const city = document.getElementById('city').value;
+  if (CITY_COORDS[city]) {
+    document.getElementById('latInput').value = CITY_COORDS[city].lat;
+    document.getElementById('lonInput').value = CITY_COORDS[city].lon;
+  }
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => { if (window._plannerUnlocked) calculate(false); }, 250);
+}
+
+function onCoordInput() {
+  const lat = parseFloat(document.getElementById('latInput').value);
+  const lon = parseFloat(document.getElementById('lonInput').value);
+  const sel = document.getElementById('city');
+  let matched = 'Custom';
+  for (const [name, c] of Object.entries(CITY_COORDS)) {
+    if (Math.abs(c.lat - lat) < 0.002 && Math.abs(c.lon - lon) < 0.002) {
+      matched = name;
+      break;
+    }
+  }
+  sel.value = matched;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => { if (window._plannerUnlocked) calculate(false); }, 450);
+}
+
+// =====================================================================
+// CLIENT CACHE FOR NASA POWER HISTORICAL DATA
+// =====================================================================
+const _memCache = new Map();
+const CACHE_PREFIX = 'rwh_live_v1_';
+const NASA_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function cacheGet(key, ttlMs) {
+  const fullKey = CACHE_PREFIX + key;
+  const now = Date.now();
+  if (_memCache.has(fullKey)) {
+    const entry = _memCache.get(fullKey);
+    if (now - entry.ts <= ttlMs) return entry;
+  }
+  try {
+    const raw = localStorage.getItem(fullKey);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (entry && typeof entry.ts === 'number' && (now - entry.ts <= ttlMs)) {
+      _memCache.set(fullKey, entry);
+      return entry;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function cacheSet(key, data) {
+  const fullKey = CACHE_PREFIX + key;
+  const entry = { ts: Date.now(), data };
+  _memCache.set(fullKey, entry);
+  try { localStorage.setItem(fullKey, JSON.stringify(entry)); } catch (_) {}
+  return entry.ts;
+}
+
+// =====================================================================
+// NASA POWER DAILY POINT API (PRECTOTCORR, community=RE, 20 years)
+// =====================================================================
+function parseNasaPowerSeries(paramObj, startYear, endYear) {
+  const keys = Object.keys(paramObj || {}).sort();
+  if (keys.length < 365) {
+    throw new Error('NASA POWER returned insufficient daily records.');
+  }
+
+  const dailyRain = [];
+  const dailyMonth = [];
+  const dailyYearIdx = [];
+  const yearLabels = [];
+  const yearSet = new Map();
+  const yearDayCounts = [];
+  const monthSums = new Float64Array(12);
+  let missingCount = 0;
+
+  for (const k of keys) {
+    const y = parseInt(k.slice(0, 4), 10);
+    const m = parseInt(k.slice(4, 6), 10) - 1;
+    if (y < startYear || y > endYear || m < 0 || m > 11) continue;
+
+    if (!yearSet.has(y)) {
+      yearSet.set(y, yearLabels.length);
+      yearLabels.push(y);
+      yearDayCounts.push(0);
+    }
+    const yIdx = yearSet.get(y);
+
+    let val = Number(paramObj[k]);
+    if (!Number.isFinite(val) || val < -900) {
+      missingCount++;
+      val = 0;
+    } else if (val < 0) {
+      val = 0;
+    }
+
+    dailyRain.push(val);
+    dailyMonth.push(m);
+    dailyYearIdx.push(yIdx);
+    yearDayCounts[yIdx]++;
+    monthSums[m] += val;
+  }
+
+  const yearCount = yearLabels.length;
+  if (yearCount === 0 || dailyRain.length === 0) {
+    throw new Error('No valid precipitation records found for this location.');
+  }
+  if (missingCount > dailyRain.length * 0.5) {
+    throw new Error('Over 50% of NASA POWER precipitation values are missing for these coordinates.');
+  }
+
+  const monthlyRain = Array.from(monthSums).map(s => s / yearCount);
+  return {
+    dailyRain,
+    dailyMonth,
+    dailyYearIdx,
+    yearLabels,
+    yearCount,
+    yearDayCounts,
+    monthlyRain,
+    startYear: yearLabels[0],
+    endYear: yearLabels[yearCount - 1],
+    missingCount
+  };
+}
+
+async function fetchNasaPowerRain(lat, lon, forceRefresh = false, signal = null) {
+  const endYear = Math.min(2025, Math.max(2024, new Date().getFullYear() - 1));
+  const startYear = endYear - 19;
+  const key = `nasa_${lat.toFixed(3)}_${lon.toFixed(3)}_${startYear}_${endYear}`;
+
+  if (!forceRefresh) {
+    const cached = cacheGet(key, NASA_CACHE_TTL_MS);
+    if (cached) {
+      return { ...cached.data, fromCache: true, fetchedAt: cached.ts };
+    }
+  }
+
+  const startStr = `${startYear}0101`;
+  const endStr = `${endYear}1231`;
+  const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR&community=RE&longitude=${lon.toFixed(4)}&latitude=${lat.toFixed(4)}&start=${startStr}&end=${endStr}&format=JSON`;
+
+  let res;
+  try {
+    res = await fetch(url, signal ? { signal } : undefined);
+  } catch (netErr) {
+    if (netErr.name === 'AbortError') throw netErr;
+    throw new Error('Unable to reach the rainfall archive. Please check your internet connection.');
+  }
+
+  if (!res.ok) {
+    throw new Error('The rainfall archive service returned an error. Please try again.');
+  }
+
+  let json;
+  try {
+    json = await res.json();
+  } catch (_) {
+    throw new Error('Received an unreadable response from the rainfall archive.');
+  }
+
+  const paramObj = json?.properties?.parameter?.PRECTOTCORR;
+  if (!paramObj) {
+    throw new Error('No rainfall data was returned for these coordinates.');
+  }
+
+  const parsed = parseNasaPowerSeries(paramObj, startYear, endYear);
+  const ts = cacheSet(key, parsed);
+  return { ...parsed, fromCache: false, fetchedAt: ts };
+}
+
+// =====================================================================
+// WATER BALANCE SIMULATION (20-year daily, calendar-aware)
+// =====================================================================
+function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tankSizeM3) {
+  const { dailyRain, dailyMonth, dailyYearIdx, yearCount } = rainSeries;
+  const N     = dailyRain.length;
+  const YEARS = yearCount;
+  const capL  = tankSizeM3 * 1000;
+
+  const tankLevel = new Float64Array(N + 1);
+  tankLevel[0]    = capL * 0.5;
+
+  let totalHarvest   = 0;
+  let totalDemand    = 0;
+  let totalOverflow  = 0;
+  let totalShortfall = 0;
+
+  const monthSupply   = new Float64Array(12);
+  const monthDemand   = new Float64Array(12);
+  const monthOverflow = new Float64Array(12);
+
+  const yearSupply = new Float64Array(YEARS);
+  const yearDemand = new Float64Array(YEARS);
+  const yearCoverage = new Float64Array(YEARS);
+
+  let fullDays = 0, maxFullStreak = 0;
+
+  for (let i = 0; i < N; i++) {
+    const yr  = dailyYearIdx[i];
+    const mon = dailyMonth[i];
+    const isSummer = SUMMER.has(mon);
+
+    const potentialL = dailyRain[i] * roofArea * runoffCoeff * 0.85;
+    const afterAdd   = tankLevel[i] + potentialL;
+    const overflow   = Math.max(0, afterAdd - capL);
+    const afterCap   = Math.min(afterAdd, capL);
+
+    const demandL    = isSummer ? dailyDemandBase * 1.2 : dailyDemandBase;
+    const consumed   = Math.min(afterCap, demandL);
+    const shortfall  = demandL - consumed;
+
+    tankLevel[i + 1] = afterCap - consumed;
+
+    totalHarvest   += Math.min(potentialL, capL - tankLevel[i] + consumed);
+    totalDemand    += demandL;
+    totalOverflow  += overflow;
+    totalShortfall += shortfall;
+
+    monthSupply[mon]   += consumed;
+    monthDemand[mon]   += demandL;
+    monthOverflow[mon] += overflow;
+
+    yearSupply[yr]     += consumed;
+    yearDemand[yr]     += demandL;
+
+    if (tankLevel[i + 1] >= capL * 0.98) {
+      fullDays++;
+      maxFullStreak = Math.max(maxFullStreak, fullDays);
+    } else {
+      fullDays = 0;
+    }
+  }
+
+  for (let y = 0; y < YEARS; y++) {
+    yearCoverage[y] = yearSupply[y] / Math.max(1, yearDemand[y]);
+  }
+  const avgCoverage = yearCoverage.reduce((a, b) => a + b, 0) / Math.max(1, YEARS);
+
+  const shortMonths = [];
+  for (let m = 0; m < 12; m++) {
+    if (monthDemand[m] > 0 && monthSupply[m] / monthDemand[m] < 0.95)
+      shortMonths.push(MONTHS[m]);
+  }
+
+  return {
+    tankLevel, totalHarvest, totalDemand, totalOverflow, totalShortfall,
+    monthSupply, monthDemand, monthOverflow, avgCoverage, maxFullStreak,
+    shortMonths, yearCoverage
+  };
+}
+
+function autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandBase) {
+  const results = STD_TANKS.map(sz => {
+    const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, sz);
+    return { size: sz, coverage: sim.avgCoverage };
+  });
+  const bestCov = Math.max(...results.map(r => r.coverage));
+  const threshold = bestCov * 0.90;
+  const pick = results.find(r => r.coverage >= threshold) || results[results.length - 1];
+  return { size: pick.size, coverage: pick.coverage, table: results, bestCov };
+}
+
+function percentile(arr, p) {
+  const s = [...arr].sort((a,b)=>a-b);
+  const idx = (p/100) * (s.length - 1);
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  return s[lo] + (s[hi]-s[lo]) * (idx - lo);
+}
+
+// =====================================================================
+// SVG CHART BUILDERS
+// =====================================================================
+function buildBarChart(monthlyYield, monthlyDemand) {
+  const W=620, H=260, padL=42, padR=12, padT=20, padB=50;
+  const cW = W-padL-padR, cH = H-padT-padB;
+  const maxV = Math.max(...monthlyYield, ...monthlyDemand) * 1.1 || 1;
+  const barW = cW / 12 / 2.4;
+  const gap = cW / 12;
+  let bars = '', labels = '', gridLines = '';
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + cH - (g/4)*cH;
+    const v = Math.round((g/4)*maxV);
+    gridLines += `<line x1="${padL}" x2="${padL+cW}" y1="${y}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+    gridLines += `<text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--chart-text)">${v}</text>`;
+  }
+  for (let m = 0; m < 12; m++) {
+    const cx = padL + m * gap + gap/2;
+    const h1 = (monthlyYield[m]/maxV)*cH;
+    const h2 = (monthlyDemand[m]/maxV)*cH;
+    bars += `<rect x="${cx-barW-1}" y="${padT+cH-h1}" width="${barW}" height="${h1}" fill="var(--chart-bar1)" rx="2"/>`;
+    bars += `<rect x="${cx+1}" y="${padT+cH-h2}" width="${barW}" height="${h2}" fill="var(--chart-bar2)" rx="2"/>`;
+    labels += `<text x="${cx}" y="${H-padB+14}" text-anchor="middle" font-size="9" fill="var(--chart-text)">${esc(MONTHS[m])}</text>`;
+  }
+  const legend = `
+    <rect x="${padL}" y="2" width="10" height="8" fill="var(--chart-bar1)" rx="1"/>
+    <text x="${padL+13}" y="10" font-size="9" fill="var(--chart-text)">Monthly Yield (L)</text>
+    <rect x="${padL+105}" y="2" width="10" height="8" fill="var(--chart-bar2)" rx="1"/>
+    <text x="${padL+118}" y="10" font-size="9" fill="var(--chart-text)">Monthly Demand (L)</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:var(--chart-bg);border-radius:8px;max-width:100%">
+    ${gridLines}${bars}${labels}
+    <line x1="${padL}" x2="${padL}" y1="${padT}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    <line x1="${padL}" x2="${padL+cW}" y1="${padT+cH}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--chart-text)" font-weight="600">Monthly Water Balance (L)</text>
+    ${legend}
+  </svg>`;
+}
+
+function buildTankChart(tankLevel, tankSize) {
+  const W=620, H=200, padL=42, padR=12, padT=20, padB=36;
+  const cW = W-padL-padR, cH = H-padT-padB;
+  const n = tankLevel.length;
+  const pct = Array.from(tankLevel).map(v => Math.min(100, (v/tankSize)*100));
+  const step = Math.max(1, Math.floor(n/365));
+  const pts = [];
+  for (let i = 0; i < n; i += step) pts.push(pct[i]);
+  const path = pts.map((v,i) => {
+    const x = padL + (i/(pts.length-1))*cW;
+    const y = padT + cH - (v/100)*cH;
+    return (i===0?'M':'L')+`${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  let gridLines = '';
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + cH - (g/4)*cH;
+    gridLines += `<line x1="${padL}" x2="${padL+cW}" y1="${y}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+    gridLines += `<text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--chart-text)">${g*25}%</text>`;
+  }
+  const months12 = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+  let mLabels = '';
+  months12.forEach((ml, i) => {
+    const x = padL + (i/12)*cW + cW/24;
+    mLabels += `<text x="${x}" y="${H-padB+13}" text-anchor="middle" font-size="9" fill="var(--chart-text)">${esc(ml)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:var(--chart-bg);border-radius:8px;max-width:100%">
+    ${gridLines}
+    <path d="${path}" fill="none" stroke="var(--chart-line)" stroke-width="1.8"/>
+    <line x1="${padL}" x2="${padL}" y1="${padT}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    <line x1="${padL}" x2="${padL+cW}" y1="${padT+cH}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    ${mLabels}
+    <text x="${W/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--chart-text)" font-weight="600">Typical Year — Daily Tank Level (%)</text>
+    <rect x="${padL}" y="2" width="10" height="6" fill="none" stroke="var(--chart-line)" stroke-width="2" rx="1"/>
+    <text x="${padL+13}" y="9" font-size="9" fill="var(--chart-text)">Tank Level %</text>
+  </svg>`;
+}
+
+function buildForecastChart(levels, tankSize) {
+  const W=380, H=140, padL=36, padR=10, padT=14, padB=28;
+  const cW = W-padL-padR, cH = H-padT-padB;
+  const pct = levels.map(v=>Math.min(100,Math.max(0,(v/tankSize)*100)));
+  const path = pct.map((v,i)=>{
+    const x = padL + (i/(pct.length-1||1))*cW;
+    const y = padT + cH - (v/100)*cH;
+    return (i===0?'M':'L')+`${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  let gridLines = '';
+  for (let g=0;g<=2;g++){
+    const y=padT+cH-(g/2)*cH;
+    gridLines+=`<line x1="${padL}" x2="${padL+cW}" y1="${y}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+    gridLines+=`<text x="${padL-3}" y="${y+4}" text-anchor="end" font-size="8" fill="var(--chart-text)">${g*50}%</text>`;
+  }
+  let dayLabels='';
+  for(let i=0;i<8;i++){const x=padL+(i/7)*cW;dayLabels+=`<text x="${x}" y="${H-padB+12}" text-anchor="middle" font-size="8" fill="var(--chart-text)">D${i}</text>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:var(--chart-bg);border-radius:6px;max-width:100%">
+    ${gridLines}
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="${padL}" x2="${padL}" y1="${padT}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1"/>
+    <line x1="${padL}" x2="${padL+cW}" y1="${padT+cH}" y2="${padT+cH}" stroke="var(--chart-text)" stroke-width="1"/>
+    ${dayLabels}
+  </svg>`;
+}
+
+// =====================================================================
+// RENDER FUNCTIONS
+// =====================================================================
+function renderFeasibility(scores, total, verdict) {
+  const scoreItems = [
+    { label:'Rainfall Adequacy', key:'rainfall', weight:30 },
+    { label:'Roof Area per Person', key:'roofPerPerson', weight:20 },
+    { label:'Soil Recharge Suitability', key:'soil', weight:20 },
+    { label:'Groundwater Depth Benefit', key:'gw', weight:15 },
+    { label:'Demand Coverage', key:'demandCov', weight:15 },
+  ];
+  const color = total>=70?'var(--green)':total>=40?'var(--yellow)':'var(--red)';
+  let bars = scoreItems.map(s=>{
+    const raw = scores[s.key];
+    const weighted = (raw/100)*s.weight;
+    return `<div class="sub-score">
+      <div class="sub-score-label"><span>${esc(s.label)} (w=${s.weight})</span><span>${raw.toFixed(0)}/100 → <b>${weighted.toFixed(1)} pts</b></span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${raw}%;background:${raw>=70?'var(--green)':raw>=40?'var(--yellow)':'var(--red)'}"></div></div>
+    </div>`;
+  }).join('');
+  return `<div class="score-big" style="color:${color}">${total.toFixed(0)}<span style="font-size:1.2rem;color:var(--text3)">/100</span></div>
+    <div class="verdict">${esc(verdict)}</div>
+    <p style="font-size:0.76rem;color:var(--text3);margin-bottom:12px">
+      70–100: Highly Feasible · 40–69: Feasible with Conditions · &lt;40: Marginal
+    </p>
+    <div class="section-title">Weighted Sub-Scores (5 Factors)</div>
+    ${bars}`;
+}
+
+function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, runoffCoeff, roofType, monthlyRain) {
+  const annualRain = monthlyRain.reduce((a,b)=>a+b,0);
+  const potCov = Math.min(100, (annualYieldL / annualDemand) * 100);
+  const usedCov = Math.min(100, (usedL / annualDemand) * 100);
+  const lostToFull = Math.max(0, annualYieldL - usedL);
+  const covColor = potCov >= 75 ? 'var(--green)' : potCov >= 40 ? 'var(--yellow)' : 'var(--red)';
+
+  const formulaBox = `
+  <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:0.85rem;line-height:1.9">
+    <div style="font-weight:700;color:var(--accent);margin-bottom:4px">📐 Yield Formula (Runoff-Coefficient Method)</div>
+    <div style="font-family:monospace;font-size:0.95rem;color:var(--text)">Q &nbsp;=&nbsp; R &nbsp;×&nbsp; A &nbsp;×&nbsp; C &nbsp;×&nbsp; 0.85</div>
+    <div style="color:var(--text2);font-size:0.78rem;margin-top:6px">
+      <b>Q</b> = harvestable volume (L) &nbsp;|&nbsp; <b>R</b> = rainfall (mm) &nbsp;|&nbsp; <b>A</b> = roof area (m²) &nbsp;|&nbsp; <b>C</b> = runoff coefficient &nbsp;|&nbsp; <b>0.85</b> = system efficiency
+    </div>
+    <div style="color:var(--text2);font-size:0.78rem;margin-top:4px">
+      <b>This run:</b> R = ${annualRain.toFixed(1)} mm/yr &nbsp;|&nbsp; A = ${roofArea} m² &nbsp;|&nbsp; C = ${runoffCoeff} (${esc(roofType)}) &nbsp;|&nbsp; Q<sub>annual</sub> = <b>${annualYieldL.toFixed(0)} L</b>
+    </div>
+  </div>`;
+
+  const dailyCalcBox = `
+  <div class="collapsible" style="margin-bottom:14px">
+    <button type="button" class="collapsible-btn" onclick="toggleCollapse(this)" aria-expanded="false">
+      🌧️ Quick Yield from a Single Day's Rainfall <span>▼</span>
+    </button>
+    <div class="collapsible-body" id="yieldDailyBody">
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+        <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0">
+          <label for="yDailyRain" style="font-size:0.78rem">Daily Rainfall (mm)</label>
+          <input type="number" id="yDailyRain" value="25" min="0" step="0.5" oninput="calcDailyYield()">
+        </div>
+        <div style="flex:2;min-width:180px;padding-bottom:4px;font-size:0.85rem;color:var(--text2)" id="yDailyResult">—</div>
+      </div>
+    </div>
+  </div>`;
+
+  const statsBox = `
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${(annualYieldL/1000).toFixed(2)}</div><div class="stat-label">Annual Potential Yield (kL)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${(usedL/1000).toFixed(2)}</div><div class="stat-label">Actually Used from Tank (kL/yr avg)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--yellow)">${(lostToFull/1000).toFixed(2)}</div><div class="stat-label">Overflow / Surplus to Pit (kL/yr avg)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--text2)">${(annualDemand/1000).toFixed(2)}</div><div class="stat-label">Annual Household Demand (kL)</div></div>
+  </div>`;
+
+  const coverageBox = `
+  <div style="margin:12px 0 16px">
+    <div class="sub-score-label" style="margin-bottom:4px"><span>Potential Demand Coverage (yield ÷ demand)</span><span><b>${potCov.toFixed(1)}%</b></span></div>
+    <div class="bar-track" style="height:12px;margin-bottom:8px"><div class="bar-fill" style="width:${potCov}%;background:${covColor};height:100%"></div></div>
+    <div class="sub-score-label" style="margin-bottom:4px"><span>Actually Used (tank simulation avg)</span><span><b>${usedCov.toFixed(1)}%</b></span></div>
+    <div class="bar-track" style="height:12px"><div class="bar-fill" style="width:${usedCov}%;background:var(--green);height:100%"></div></div>
+  </div>`;
+
+  let rows = monthlyYield.map((y, i) => {
+    const dem = MONTH_DAYS[i] * annualDemand / 365;
+    const diff = y - dem;
+    const diffColor = diff >= 0 ? 'color:var(--green)' : 'color:var(--red)';
+    const diffStr = diff >= 0 ? `+${diff.toFixed(0)}` : diff.toFixed(0);
+    const covPct = Math.min(100, (y / Math.max(1, dem)) * 100);
+    return `<tr>
+      <td>${esc(MONTHS[i])}</td>
+      <td>${monthlyRain[i].toFixed(1)}</td>
+      <td>${y.toFixed(0)}</td>
+      <td>${dem.toFixed(0)}</td>
+      <td style="${diffColor};font-weight:600">${esc(diffStr)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px">
+          <div style="flex:1;height:6px;background:var(--score-bar-bg);border-radius:3px;overflow:hidden">
+            <div style="width:${covPct}%;height:100%;background:${covPct>=75?'var(--green)':covPct>=40?'var(--yellow)':'var(--red)'};border-radius:3px"></div>
+          </div>
+          <span style="font-size:0.72rem;min-width:36px">${covPct.toFixed(0)}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const tableBox = `
+  <div class="section-title">Monthly Yield vs Demand</div>
+  <div style="overflow-x:auto">
+  <table style="min-width:420px">
+    <thead><tr><th>Month</th><th>Rain (mm)</th><th>Yield (L)</th><th>Demand (L)</th><th>Surplus / Deficit</th><th style="min-width:100px">Coverage</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot style="font-weight:700;background:var(--bg3)">
+      <tr>
+        <td>Annual</td><td>${annualRain.toFixed(1)}</td><td>${annualYieldL.toFixed(0)}</td><td>${annualDemand.toFixed(0)}</td>
+        <td style="${annualYieldL>=annualDemand?'color:var(--green)':'color:var(--red)'};font-weight:700">${annualYieldL>=annualDemand?'+':''}${(annualYieldL-annualDemand).toFixed(0)}</td>
+        <td>${potCov.toFixed(1)}%</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>`;
+
+  const roofRows = [
+    { name:'RCC Flat / Terrace',   coeff:0.90, notes:'Smooth concrete; minimal absorption; best performer' },
+    { name:'Metal / GI Sheet',     coeff:0.85, notes:'Galvanised iron; slight loss at seams and rust pits' },
+    { name:'Mangalore / Clay Tile',coeff:0.80, notes:'Porous clay surface absorbs ~10–15% of first rain' },
+    { name:'Thatch / Organic',     coeff:0.60, notes:'High absorption and debris contamination; least suitable' },
+  ].map(r => {
+    const isSelected = r.coeff === runoffCoeff;
+    return `<tr style="${isSelected?'background:var(--bg3);font-weight:700':''}">
+      <td>${isSelected?'<b>'+esc(r.name)+'</b> ✓':esc(r.name)}</td>
+      <td style="text-align:center;font-weight:700;color:var(--accent)">${r.coeff.toFixed(2)}</td>
+      <td style="font-size:0.78rem;color:var(--text2)">${esc(r.notes)}</td>
+    </tr>`;
+  }).join('');
+
+  const roofTableBox = `
+  <div class="section-title" style="margin-top:16px">Runoff Coefficients by Roof Type</div>
+  <div style="overflow-x:auto">
+  <table style="min-width:360px">
+    <thead><tr><th>Roof Type</th><th style="text-align:center">Coefficient (C)</th><th>Notes</th></tr></thead>
+    <tbody>${roofRows}</tbody>
+  </table>
+  </div>`;
+
+  return formulaBox + dailyCalcBox + statsBox + coverageBox + tableBox + roofTableBox;
+}
+
+function renderTank(tankSize, autoSized, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType, roofArea, runoffCoeff) {
+  const infRate = INFIL[soilType];
+  const drainAlert = drainHrs > 48
+    ? `<div class="alert alert-warn">⚠️ Slow drain-down (${drainHrs.toFixed(1)} hrs in ${esc(soilType)} soil) — consider adding a recharge borewell or gravel trench.</div>`
+    : `<div class="alert alert-ok">✅ Pit drains within ${drainHrs.toFixed(1)} hrs in ${esc(soilType)} soil (${infRate} mm/hr).</div>`;
+  return `<div class="section-title">Storage Tank</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">${tankSize.toFixed(1)} m³</div><div class="stat-label">Tank Size ${autoSized?'(auto)':'(user)'}</div></div>
+    <div class="stat-card"><div class="stat-val" id="tankCostStat">Rs ${(costTank/1000).toFixed(1)}k</div><div class="stat-label">Tank Cost</div></div>
+  </div>
+  <div class="section-title">Recharge Pit Sizer (25 mm Design Storm)</div>
+  <p style="font-size:0.78rem;color:var(--text3);margin-bottom:8px">
+    Design volume = 25 mm × ${roofArea} m² × ${runoffCoeff} × 0.85 ÷ 1000 = <b>${rechargePitVol.toFixed(2)} m³</b>
+  </p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">${rechargePitVol.toFixed(2)} m³</div><div class="stat-label">Pit Volume (25 mm storm)</div></div>
+    <div class="stat-card"><div class="stat-val">⌀ ${pitDiam.toFixed(2)} m × ${pitDepth.toFixed(1)} m</div><div class="stat-label">Diameter × Depth</div></div>
+    <div class="stat-card"><div class="stat-val">${drainHrs.toFixed(1)} hrs</div><div class="stat-label">Drain-down Time</div></div>
+    <div class="stat-card"><div class="stat-val">${infRate} mm/hr</div><div class="stat-label">Soil Infiltration (${esc(soilType)})</div></div>
+  </div>
+  ${drainAlert}
+  <div class="section-title" style="margin-top:14px">Cost &amp; Payback (Editable Unit Rates)</div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Component</th><th>Unit Rate (editable)</th><th>Subtotal</th></tr></thead>
+    <tbody>
+      <tr><td>Storage Tank (${tankSize.toFixed(1)} m³)</td><td>Rs <input type="number" id="rateTank" value="${_rates.tankPerM3}" min="0" step="100" oninput="recalcCosts()" style="width:90px;padding:4px 6px"> /m³</td><td id="costTankCell">Rs ${costTank.toFixed(0)}</td></tr>
+      <tr><td>Recharge Pit Base</td><td>Rs <input type="number" id="ratePitFixed" value="${_rates.pitFixed}" min="0" step="500" oninput="recalcCosts()" style="width:90px;padding:4px 6px"> flat</td><td rowspan="2" id="costPitCell">Rs ${costPit.toFixed(0)}</td></tr>
+      <tr><td>Recharge Pit Volume (${rechargePitVol.toFixed(2)} m³)</td><td>Rs <input type="number" id="ratePitVar" value="${_rates.pitPerM3}" min="0" step="50" oninput="recalcCosts()" style="width:90px;padding:4px 6px"> /m³</td></tr>
+      <tr><td>Filters &amp; First-Flush</td><td>Rs <input type="number" id="rateFilter" value="${_rates.filterFlat}" min="0" step="250" oninput="recalcCosts()" style="width:90px;padding:4px 6px"> flat</td><td id="costFilterCell">Rs ${costFilter.toFixed(0)}</td></tr>
+      <tr><td><b>Total Capital Cost</b></td><td></td><td id="costTotalCell"><b>Rs ${totalCost.toFixed(0)}</b></td></tr>
+      <tr><td><b>Payback Period</b></td><td id="annualSavedCell" style="font-size:0.76rem;color:var(--text3)"></td><td id="paybackCell"><b>${payback.toFixed(1)} years</b></td></tr>
+    </tbody>
+  </table>
+  </div>`;
+}
+
+function recalcCosts() {
+  if (!_lastResult) return;
+  const rTank = parseFloat(document.getElementById('rateTank')?.value);
+  const rPitF = parseFloat(document.getElementById('ratePitFixed')?.value);
+  const rPitV = parseFloat(document.getElementById('ratePitVar')?.value);
+  const rFilt = parseFloat(document.getElementById('rateFilter')?.value);
+  if (!isNaN(rTank)) _rates.tankPerM3 = Math.max(0, rTank);
+  if (!isNaN(rPitF)) _rates.pitFixed  = Math.max(0, rPitF);
+  if (!isNaN(rPitV)) _rates.pitPerM3  = Math.max(0, rPitV);
+  if (!isNaN(rFilt)) _rates.filterFlat = Math.max(0, rFilt);
+
+  const { tankSize, rechargePitVol, annualSaved } = _lastResult;
+  const costTank = tankSize * _rates.tankPerM3;
+  const costPit  = _rates.pitFixed + rechargePitVol * _rates.pitPerM3;
+  const costFilter = _rates.filterFlat;
+  const totalCost = costTank + costPit + costFilter;
+  const payback = totalCost / Math.max(1, annualSaved);
+
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set('tankCostStat', `Rs ${(costTank/1000).toFixed(1)}k`);
+  set('costTankCell', `Rs ${costTank.toFixed(0)}`);
+  set('costPitCell', `Rs ${costPit.toFixed(0)}`);
+  set('costFilterCell', `Rs ${costFilter.toFixed(0)}`);
+  set('costTotalCell', `<b>Rs ${totalCost.toFixed(0)}</b>`);
+  set('annualSavedCell', `Savings: Rs ${annualSaved.toFixed(0)}/yr`);
+  set('paybackCell', `<b>${payback.toFixed(1)} years</b>`);
+}
+
+function renderSim(sim, tankSizeM3, autoSizeResult, dailyDemandL) {
+  const YEARS = 20;
+  const covPct = (sim.avgCoverage * 100).toFixed(1);
+  const surplusKL = (sim.totalOverflow / YEARS / 1000).toFixed(1);
+  const daysStorage = dailyDemandL > 0 ? ((tankSizeM3 * 1000) / dailyDemandL).toFixed(1) : '—';
+  const covColor = sim.avgCoverage >= 0.90 ? 'var(--green)' : sim.avgCoverage >= 0.60 ? 'var(--yellow)' : 'var(--red)';
+
+  const statsBox = `
+  <div class="section-title">20-Year Daily Simulation Results</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" style="color:${covColor}">${covPct}%</div><div class="stat-label">Average Demand Coverage</div></div>
+    <div class="stat-card"><div class="stat-val">${esc(daysStorage)} days</div><div class="stat-label">Days of Storage When Full</div></div>
+    <div class="stat-card"><div class="stat-val">${surplusKL} kL/yr</div><div class="stat-label">Avg Overflow → Recharge Pit</div></div>
+    <div class="stat-card"><div class="stat-val">${(tankSizeM3 * 1000).toLocaleString()} L</div><div class="stat-label">Tank Capacity (${tankSizeM3.toFixed(1)} m³)</div></div>
+  </div>`;
+
+  let monthRows = '';
+  for (let m = 0; m < 12; m++) {
+    const supplyAvg = sim.monthSupply[m] / YEARS;
+    const demandAvg = sim.monthDemand[m] / YEARS;
+    const overflowAvg = sim.monthOverflow[m] / YEARS;
+    const covM = demandAvg > 0 ? (supplyAvg / demandAvg) * 100 : 100;
+    const isSummer = SUMMER.has(m);
+    const deficitL = Math.max(0, demandAvg - supplyAvg);
+    const covMColor = covM >= 95 ? 'var(--green)' : covM >= 70 ? 'var(--yellow)' : 'var(--red)';
+    monthRows += `<tr${isSummer ? ' style="background:rgba(230,160,50,0.08)"':''}>
+      <td>${esc(MONTHS[m])}${isSummer ? ' ☀️' : ''}</td>
+      <td>${supplyAvg.toFixed(0)}</td>
+      <td>${demandAvg.toFixed(0)}${isSummer ? ' <span style="font-size:0.68rem;color:var(--yellow)">(+20%)</span>':''}</td>
+      <td style="color:${deficitL > 0 ? 'var(--red)' : 'var(--green)'}">${deficitL > 0 ? '-' + deficitL.toFixed(0) : '✓ met'}</td>
+      <td>${overflowAvg.toFixed(0)}</td>
+      <td><div style="display:flex;align-items:center;gap:4px"><div style="flex:1;height:6px;background:var(--score-bar-bg);border-radius:3px;overflow:hidden"><div style="width:${Math.min(100,covM)}%;height:100%;background:${covMColor};border-radius:3px"></div></div><span style="font-size:0.72rem;min-width:36px;color:${covMColor};font-weight:600">${covM.toFixed(0)}%</span></div></td>
+    </tr>`;
+  }
+
+  const monthTable = `
+  <div class="section-title" style="margin-top:14px">Monthly Supply vs Demand (20-yr avg, litres/month)</div>
+  <div style="overflow-x:auto"><table style="min-width:500px">
+    <thead><tr><th>Month</th><th>Supplied (L)</th><th>Demand (L)</th><th>Deficit</th><th>Overflow (L)</th><th style="min-width:100px">Coverage</th></tr></thead>
+    <tbody>${monthRows}</tbody>
+  </table></div>`;
+
+  const shortBox = sim.shortMonths.length
+    ? `<div class="alert alert-warn" style="margin-top:12px">⚠️ <b>Months below 95% supply:</b> ${esc(sim.shortMonths.join(', '))}</div>`
+    : `<div class="alert alert-ok" style="margin-top:12px">✅ All months meet ≥95% of demand — robust year-round coverage.</div>`;
+
+  let autoTable = '';
+  if (autoSizeResult && autoSizeResult.table) {
+    const rows = autoSizeResult.table.map(r => {
+      const isPick = r.size === tankSizeM3;
+      const covP = (r.coverage * 100).toFixed(1);
+      const color = r.coverage >= 0.90 ? 'var(--green)' : r.coverage >= 0.60 ? 'var(--yellow)' : 'var(--red)';
+      return `<tr style="${isPick ? 'background:var(--bg3);font-weight:700' : ''}">
+        <td>${isPick ? '→ ' : ''}${(r.size * 1000).toLocaleString()} L (${r.size} m³)${isPick ? ' ✓' : ''}</td>
+        <td><div style="display:flex;align-items:center;gap:5px"><div style="flex:1;height:6px;background:var(--score-bar-bg);border-radius:3px;overflow:hidden;max-width:120px"><div style="width:${Math.min(100,r.coverage*100)}%;height:100%;background:${color};border-radius:3px"></div></div><span style="font-size:0.8rem;color:${color};font-weight:600">${covP}%</span></div></td>
+        <td style="font-size:0.78rem;color:var(--text3)">Rs ${(r.size * 3000).toLocaleString()}</td>
+      </tr>`;
+    }).join('');
+    autoTable = `<div class="section-title" style="margin-top:16px">Tank-Size Comparison</div><div style="overflow-x:auto"><table style="min-width:340px"><thead><tr><th>Tank Size</th><th style="min-width:140px">Demand Coverage</th><th>Est. Cost</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  return statsBox + monthTable + shortBox + autoTable;
+}
+
+function renderSummer(summerData, tankSize) {
+  const sc = summerData.stressScore;
+  const rating = sc<=25?'Mild 🟢':sc<=50?'Moderate 🟡':sc<=75?'Severe 🔴':'Extreme 🔴🔴';
+  const badgeClass = sc<=25?'stress-mild':sc<=50?'stress-mod':sc<=75?'stress-sev':'stress-ext';
+  const { classCounts, years } = summerData;
+  const pct = n => ((n / years) * 100).toFixed(0);
+  const survivalMsg = summerData.survivalOk
+    ? `<div class="alert alert-ok">✅ Full tank (${tankSize.toFixed(1)} m³) <b>survives</b> the worst past dry spell (${summerData.worstDry} days) at +20% summer demand.</div>`
+    : `<div class="alert alert-danger">🚨 Full tank (${tankSize.toFixed(1)} m³) <b>depletes</b> after ${summerData.survivedDays} of ${summerData.worstDry} days in the worst past dry spell (+20% demand). Extra storage needed: <b>~${summerData.extraStorage.toFixed(1)} m³</b></div>`;
+
+  const classBars = [
+    { label:'Mild (0–25)',     n:classCounts.mild, color:'var(--mild)' },
+    { label:'Moderate (26–50)',n:classCounts.mod,  color:'var(--moderate)' },
+    { label:'Severe (51–75)',  n:classCounts.sev,  color:'var(--severe)' },
+    { label:'Extreme (76–100)',n:classCounts.ext,  color:'var(--extreme)' }
+  ].map(c => `<div class="sub-score">
+    <div class="sub-score-label"><span>${esc(c.label)}</span><span><b>${pct(c.n)}%</b> (${c.n}/${years} yrs)</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct(c.n)}%;background:${c.color}"></div></div>
+  </div>`).join('');
+
+  return `<div class="section-title">Summer Water-Stress Outlook (Mar–May)</div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+    <span style="font-size:1.1rem;font-weight:700">Stress Score: ${sc.toFixed(0)}/100</span>
+    <span class="stress-badge ${badgeClass}">${esc(rating)}</span>
+  </div>
+  <p style="font-size:0.75rem;color:var(--text3);margin-bottom:12px">
+    Rainfall-based stress outlook across ${years} years (30% deficit · 25% dry spell · 25% SPI · 20% rain days), not a deterministic weather forecast.
+  </p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">${summerData.p10Rain.toFixed(0)}–${summerData.p90Rain.toFixed(0)} mm</div><div class="stat-label">10th–90th Pct Rain Range</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.meanDrySpell.toFixed(0)} days</div><div class="stat-label">Mean Longest Dry Spell</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.p10DrySpell.toFixed(0)}–${summerData.p90DrySpell.toFixed(0)} d</div><div class="stat-label">10th–90th Pct Dry Spell</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.worstSPI.toFixed(2)}</div><div class="stat-label">Worst Year SPI (mean ${summerData.meanSPI.toFixed(2)})</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.meanRainDays.toFixed(1)} days</div><div class="stat-label">Mean Rain Days (≥2.5 mm)</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.deficit.toFixed(0)} mm</div><div class="stat-label">Mean Rainfall Deficit</div></div>
+  </div>
+  <div class="section-title" style="margin-top:14px">Share of Years by Stress Class</div>
+  ${classBars}
+  <div class="section-title" style="margin-top:14px">Worst Past Dry Spell Survival Test</div>
+  ${survivalMsg}`;
+}
+
+function renderForecast(tankSize) {
+  return `<div class="section-title">7-Day Forecast (Authenticated Weather Proxy)</div>
+  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--accent)">🌐 Live 7-Day Rainfall Forecast</div>
+      <button type="button" class="shell-btn shell-btn-primary" id="loadLiveForecastBtn" onclick="window.loadLiveForecastViaProxy && window.loadLiveForecastViaProxy()">Load live 7-day forecast</button>
+    </div>
+    <div id="forecastApiStatus" style="font-size:0.78rem;color:var(--text2)" role="status">Click <b>Load live 7-day forecast</b> to fetch rainfall for your India coordinates, or enter daily rainfall (mm) manually below.</div>
+  </div>
+  <div class="tank-row">
+    <div class="form-group"><label for="currentTank">Current Tank Level (L)</label>
+      <input type="number" id="currentTank" value="${(tankSize*500).toFixed(0)}" min="0" step="10" oninput="runForecast()"></div>
+  </div>
+  <table class="forecast-tbl" id="forecastTbl">
+    <thead><tr><th>Day</th><th>Rain (mm)</th><th>Projected Tank (L)</th><th>Tank %</th></tr></thead>
+    <tbody id="forecastBody"></tbody>
+  </table>
+  <div id="forecastAlerts" style="margin:8px 0"></div>
+  <div class="chart-wrap" id="forecastChart"></div>`;
+}
+
+// =====================================================================
+// VALIDATION MODULE (OUTCOME 4)
+// =====================================================================
+const STRESS_CLASSES = ['Mild', 'Moderate', 'Severe', 'Extreme'];
+
+function scoreToClass(score) {
+  if (score <= 25) return 'Mild';
+  if (score <= 50) return 'Moderate';
+  if (score <= 75) return 'Severe';
+  return 'Extreme';
+}
+
+function classBadge(cls) {
+  const map = { Mild:'stress-mild', Moderate:'stress-mod', Severe:'stress-sev', Extreme:'stress-ext' };
+  return `<span class="stress-badge ${map[cls] || 'stress-mild'}" style="font-size:0.74rem;padding:2px 8px;margin-left:0">${esc(cls)}</span>`;
+}
+
+function computeSummerScoreForYear(rainY, dryY, rdY, meanRef, stdRef) {
+  const defPct = meanRef > 0 ? Math.min(100, Math.max(0, ((meanRef - rainY) / meanRef) * 100)) : 100;
+  const spiY = (rainY - meanRef) / Math.max(1, stdRef);
+  const dryNorm = Math.min(100, (dryY / 92) * 100);
+  const spiNorm = Math.min(100, Math.max(0, -spiY * 40));
+  const rdNorm  = Math.min(100, Math.max(0, (1 - rdY / 20) * 100));
+  return defPct * 0.30 + dryNorm * 0.25 + spiNorm * 0.25 + rdNorm * 0.20;
+}
+
+function computeSummerBacktest(summerTotals, drySpells, rainDaysCounts, yearLabels, obsScores) {
+  const n = summerTotals.length;
+  const minWarmup = 3;
+  const rows = [];
+  const confusion = {};
+  STRESS_CLASSES.forEach(o => { confusion[o] = {}; STRESS_CLASSES.forEach(p => { confusion[o][p] = 0; }); });
+
+  let exactMatches = 0, withinOneMatches = 0, absScoreErrSum = 0;
+
+  for (let y = minWarmup; y < n; y++) {
+    const trainRain = summerTotals.slice(0, y);
+    const meanTrain = trainRain.reduce((a, b) => a + b, 0) / y;
+    const stdTrain  = Math.sqrt(trainRain.reduce((a, b) => a + (b - meanTrain) ** 2, 0) / y) || 1;
+
+    let trainScoreSum = 0;
+    for (let k = 0; k < y; k++) {
+      trainScoreSum += computeSummerScoreForYear(summerTotals[k], drySpells[k], rainDaysCounts[k], meanTrain, stdTrain);
+    }
+    const predScore = trainScoreSum / y;
+    const predClass = scoreToClass(predScore);
+    const obsScore = obsScores[y];
+    const obsClass = scoreToClass(obsScore);
+
+    const obsIdx = STRESS_CLASSES.indexOf(obsClass);
+    const predIdx = STRESS_CLASSES.indexOf(predClass);
+    const exact = obsIdx === predIdx;
+    const within1 = Math.abs(obsIdx - predIdx) <= 1;
+
+    if (exact) exactMatches++;
+    if (within1) withinOneMatches++;
+    absScoreErrSum += Math.abs(predScore - obsScore);
+    confusion[obsClass][predClass]++;
+
+    rows.push({
+      year: yearLabels[y],
+      trainRange: `${yearLabels[0]}–${yearLabels[y - 1]} (${y} yrs)`,
+      obsRain: summerTotals[y], obsScore, obsClass, predScore, predClass, exact, within1
+    });
+  }
+
+  const totalTested = rows.length;
+  return {
+    rows, totalTested, exactMatches, withinOneMatches,
+    exactAccuracy: totalTested > 0 ? (exactMatches / totalTested) * 100 : 0,
+    withinOneAccuracy: totalTested > 0 ? (withinOneMatches / totalTested) * 100 : 0,
+    maeScore: totalTested > 0 ? absScoreErrSum / totalTested : 0,
+    confusion
+  };
+}
+
+const HOUSEHOLD_STORAGE_KEY = 'rwh_household_validation_v1';
+let _householdEntries = (() => {
+  try { const raw = localStorage.getItem(HOUSEHOLD_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (_) { return []; }
+})();
+function saveHouseholdEntries() {
+  try { localStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify(_householdEntries)); } catch (_) {}
+}
+
+function addHouseholdEntry() {
+  const name = (document.getElementById('valHouseName')?.value || '').trim() || `Household ${_householdEntries.length + 1}`;
+  const roofArea = parseFloat(document.getElementById('valRoofArea')?.value);
+  const roofType = document.getElementById('valRoofType')?.value || 'RCC';
+  const periodRain = parseFloat(document.getElementById('valPeriodRain')?.value);
+  const measuredL = parseFloat(document.getElementById('valMeasuredL')?.value);
+
+  const errEl = document.getElementById('valFormError');
+  if (!Number.isFinite(roofArea) || roofArea < 10 || roofArea > 5000 || !Number.isFinite(periodRain) || periodRain < 0 || !Number.isFinite(measuredL) || measuredL < 0) {
+    if (errEl) errEl.innerHTML = `<div class="alert alert-danger" role="alert">Please enter valid values (Roof Area 10–5000 m², Rainfall ≥ 0, Measured Harvest ≥ 0).</div>`;
+    return;
+  }
+  if (errEl) errEl.innerHTML = '';
+  const coeff = RUNOFF[roofType] || 0.90;
+  _householdEntries.push({ id: Date.now(), name, roofArea, roofType, coeff, periodRain, measuredL, modelEstimateL: periodRain * roofArea * coeff * 0.85 });
+  saveHouseholdEntries();
+  renderHouseholdValidationSection();
+}
+
+function loadSampleHouseholds() {
+  _householdEntries = [
+    { id: 1, name: 'House A (RCC, 120 m²)', roofArea: 120, roofType: 'RCC', coeff: 0.90, periodRain: 85, measuredL: 7450, modelEstimateL: 85 * 120 * 0.90 * 0.85 },
+    { id: 2, name: 'House B (Tile, 85 m²)', roofArea: 85, roofType: 'Mangalore', coeff: 0.80, periodRain: 110, measuredL: 6620, modelEstimateL: 110 * 85 * 0.80 * 0.85 },
+    { id: 3, name: 'House C (Metal, 150 m²)', roofArea: 150, roofType: 'Metal', coeff: 0.85, periodRain: 64, measuredL: 6500, modelEstimateL: 64 * 150 * 0.85 * 0.85 }
+  ];
+  saveHouseholdEntries();
+  renderHouseholdValidationSection();
+}
+function deleteHouseholdEntry(idx) { _householdEntries.splice(idx, 1); saveHouseholdEntries(); renderHouseholdValidationSection(); }
+function clearHouseholds() { _householdEntries = []; saveHouseholdEntries(); renderHouseholdValidationSection(); }
+
+function buildHouseholdValidationChart(entries) {
+  if (!entries.length) return '';
+  const W = 600, H = 220, padL = 52, padR = 14, padT = 24, padB = 46;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const maxV = Math.max(...entries.flatMap(e => [e.measuredL, e.modelEstimateL])) * 1.15 || 1;
+  const gap = cW / entries.length;
+  const barW = Math.min(28, gap / 2.6);
+  let grid = '', bars = '', labels = '';
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + cH - (g / 4) * cH;
+    grid += `<line x1="${padL}" x2="${padL + cW}" y1="${y}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+    grid += `<text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="9" fill="var(--chart-text)">${Math.round((g / 4) * maxV)}</text>`;
+  }
+  entries.forEach((e, i) => {
+    const cx = padL + i * gap + gap / 2;
+    const hM = (e.measuredL / maxV) * cH;
+    const hE = (e.modelEstimateL / maxV) * cH;
+    bars += `<rect x="${cx - barW - 1}" y="${padT + cH - hM}" width="${barW}" height="${hM}" fill="var(--chart-bar1)" rx="2"/>`;
+    bars += `<rect x="${cx + 1}" y="${padT + cH - hE}" width="${barW}" height="${hE}" fill="var(--chart-bar2)" rx="2"/>`;
+    const shortName = e.name.length > 14 ? e.name.slice(0, 13) + '…' : e.name;
+    labels += `<text x="${cx}" y="${H - padB + 14}" text-anchor="middle" font-size="9" fill="var(--chart-text)">${esc(shortName)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:var(--chart-bg);border-radius:8px;max-width:100%">
+    ${grid}${bars}${labels}
+    <line x1="${padL}" x2="${padL}" y1="${padT}" y2="${padT + cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    <line x1="${padL}" x2="${padL + cW}" y1="${padT + cH}" y2="${padT + cH}" stroke="var(--chart-text)" stroke-width="1.5"/>
+    <rect x="${padL}" y="4" width="10" height="8" fill="var(--chart-bar1)" rx="1"/><text x="${padL + 13}" y="12" font-size="9" fill="var(--chart-text)">Measured (L)</text>
+    <rect x="${padL + 90}" y="4" width="10" height="8" fill="var(--chart-bar2)" rx="1"/><text x="${padL + 103}" y="12" font-size="9" fill="var(--chart-text)">Model Estimate (L)</text>
+  </svg>`;
+}
+
+function renderHouseholdValidationSection() {
+  const container = document.getElementById('householdValResults');
+  if (!container) return;
+  if (!_householdEntries.length) {
+    container.innerHTML = `<div style="font-size:0.82rem;color:var(--text3);padding:10px 0">No household measurements logged yet. Enter a household observation above or click <b>Load Sample Households</b>.</div>`;
+    return;
+  }
+  let absErrSum = 0, sqErrSum = 0, apeSum = 0, biasSum = 0, apeCount = 0;
+  const rowsHtml = _householdEntries.map((e, idx) => {
+    const err = e.modelEstimateL - e.measuredL;
+    const absErr = Math.abs(err);
+    absErrSum += absErr; sqErrSum += err * err; biasSum += err;
+    const pctErr = e.measuredL > 0 ? (absErr / e.measuredL) * 100 : null;
+    if (pctErr !== null) { apeSum += pctErr; apeCount++; }
+    const errColor = pctErr !== null && pctErr <= 15 ? 'var(--green)' : pctErr !== null && pctErr <= 30 ? 'var(--yellow)' : 'var(--red)';
+    return `<tr>
+      <td><b>${esc(e.name)}</b><br><span style="font-size:0.72rem;color:var(--text3)">${e.roofArea} m² · ${esc(e.roofType)} (C=${e.coeff}) · ${e.periodRain} mm</span></td>
+      <td>${e.measuredL.toFixed(0)} L</td>
+      <td>${e.modelEstimateL.toFixed(0)} L</td>
+      <td style="color:${errColor};font-weight:600">${err >= 0 ? '+' : ''}${err.toFixed(0)} L (${pctErr !== null ? pctErr.toFixed(1) + '%' : '—'})</td>
+      <td><button type="button" class="btn-sm" onclick="deleteHouseholdEntry(${idx})" title="Remove">✕</button></td>
+    </tr>`;
+  }).join('');
+  const n = _householdEntries.length;
+  container.innerHTML = `
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">${n}</div><div class="stat-label">Households Tested</div></div>
+    <div class="stat-card"><div class="stat-val">${(absErrSum/n).toFixed(0)} L</div><div class="stat-label">MAE</div></div>
+    <div class="stat-card"><div class="stat-val">${Math.sqrt(sqErrSum/n).toFixed(0)} L</div><div class="stat-label">RMSE</div></div>
+    <div class="stat-card"><div class="stat-val">${(apeCount>0?apeSum/apeCount:0).toFixed(1)}%</div><div class="stat-label">MAPE</div></div>
+    <div class="stat-card"><div class="stat-val">${(biasSum/n)>=0?'+':''}${(biasSum/n).toFixed(0)} L</div><div class="stat-label">Mean Bias</div></div>
+  </div>
+  <div class="chart-wrap">${buildHouseholdValidationChart(_householdEntries)}</div>
+  <div style="overflow-x:auto"><table style="min-width:460px"><thead><tr><th>Household / Site</th><th>Measured</th><th>Model Estimate</th><th>Error (% Abs)</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+}
+
+function renderValidation(backtest, roofArea, roofType) {
+  const cmHeader = STRESS_CLASSES.map(c => `<th>Pred: ${esc(c)}</th>`).join('');
+  const cmRows = STRESS_CLASSES.map(obs => {
+    const cells = STRESS_CLASSES.map(pred => `<td class="${obs === pred ? 'cm-diag' : ''}">${backtest.confusion[obs][pred]}</td>`).join('');
+    return `<tr><th>Obs: ${esc(obs)}</th>${cells}</tr>`;
+  }).join('');
+  const btRows = backtest.rows.map(r => `<tr>
+    <td><b>${esc(r.year)}</b></td>
+    <td style="font-size:0.74rem;color:var(--text3)">${esc(r.trainRange)}</td>
+    <td>${r.obsRain.toFixed(1)} mm</td>
+    <td>${r.obsScore.toFixed(1)} ${classBadge(r.obsClass)}</td>
+    <td>${r.predScore.toFixed(1)} ${classBadge(r.predClass)}</td>
+    <td style="font-weight:700;color:${r.exact ? 'var(--green)' : r.within1 ? 'var(--yellow)' : 'var(--red)'}">${r.exact ? '✓ Exact' : r.within1 ? '~ ±1 Class' : '✗ Miss'}</td>
+  </tr>`).join('');
+
+  return `
+  <div class="section-title">1. Walk-Forward Summer Severity Back-Test (Mar–May)</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${backtest.exactAccuracy.toFixed(1)}%</div><div class="stat-label">Exact Class Accuracy (${backtest.exactMatches}/${backtest.totalTested})</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${backtest.withinOneAccuracy.toFixed(1)}%</div><div class="stat-label">Within-1-Class Accuracy (${backtest.withinOneMatches}/${backtest.totalTested})</div></div>
+    <div class="stat-card"><div class="stat-val">${backtest.maeScore.toFixed(1)} pts</div><div class="stat-label">Mean Abs. Score Error</div></div>
+    <div class="stat-card"><div class="stat-val">${backtest.totalTested} yrs</div><div class="stat-label">Test Summers</div></div>
+  </div>
+  <div class="section-title" style="margin-top:12px">Confusion Matrix</div>
+  <div style="overflow-x:auto"><table class="cm-table" style="min-width:420px"><thead><tr><th></th>${cmHeader}</tr></thead><tbody>${cmRows}</tbody></table></div>
+  <div class="section-title" style="margin-top:14px">Year-by-Year Back-Test</div>
+  <div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Summer</th><th>Training Window</th><th>Obs Rain</th><th>Observed</th><th>Predicted</th><th>Match</th></tr></thead><tbody>${btRows}</tbody></table></div>
+  <div class="section-title" style="margin-top:20px">2. Real Household Tank Data vs Model Estimate</div>
+  <div class="val-form-grid">
+    <div class="form-group"><label for="valHouseName">Household / Site Name</label><input type="text" id="valHouseName" placeholder="e.g. House 1 - Koramangala"></div>
+    <div class="form-group"><label for="valRoofArea">Roof Area (m²)</label><input type="number" id="valRoofArea" value="${roofArea}" min="10" max="5000" step="1"></div>
+    <div class="form-group"><label for="valRoofType">Roof Type</label><select id="valRoofType">
+      <option value="RCC" ${roofType==='RCC'?'selected':''}>RCC Flat (0.90)</option>
+      <option value="Mangalore" ${roofType==='Mangalore'?'selected':''}>Mangalore Tile (0.80)</option>
+      <option value="Metal" ${roofType==='Metal'?'selected':''}>Metal Sheet (0.85)</option>
+      <option value="Thatch" ${roofType==='Thatch'?'selected':''}>Thatch (0.60)</option>
+    </select></div>
+    <div class="form-group"><label for="valPeriodRain">Period Rainfall (mm)</label><input type="number" id="valPeriodRain" value="80" min="0" step="0.5"></div>
+    <div class="form-group"><label for="valMeasuredL">Measured Harvest (L)</label><input type="number" id="valMeasuredL" value="5800" min="0" step="10"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button type="button" class="calc-btn" style="width:auto;padding:8px 16px;margin-top:0" onclick="addHouseholdEntry()">➕ Add &amp; Compare</button>
+    <button type="button" class="btn-sm" onclick="loadSampleHouseholds()">📋 Load Sample Households</button>
+    <button type="button" class="btn-sm" onclick="clearHouseholds()">🗑️ Clear All</button>
+  </div>
+  <div id="valFormError"></div>
+  <div id="householdValResults"></div>`;
+}
+
+function calcDailyYield() {
+  if (!_lastResult) return;
+  const { roofArea, runoffCoeff } = _lastResult;
+  const rainMm = parseFloat(document.getElementById('yDailyRain')?.value) || 0;
+  const yieldL = rainMm * roofArea * runoffCoeff * 0.85;
+  const el = document.getElementById('yDailyResult');
+  if (el) el.innerHTML = `<span style="font-size:0.9rem;font-weight:700;color:var(--accent)">${yieldL.toFixed(1)} L</span> <span style="font-size:0.78rem;color:var(--text2)">harvestable from ${rainMm} mm of rain (${roofArea} m² × C ${runoffCoeff} × 0.85 eff.)</span>`;
+}
+
+// =====================================================================
+// PLANNER VALIDATION & MAIN CALCULATE
+// =====================================================================
+let debounceTimer;
+let _lastResult = null;
+let _calcSeq = 0;
+let _activeAbort = null;
+
+function validatePlannerInputs() {
+  let ok = true;
+  const setErr = (id, msg) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = msg;
+    if (msg) ok = false;
+  };
+  const lat = parseFloat(document.getElementById('latInput').value);
+  const lon = parseFloat(document.getElementById('lonInput').value);
+  const roofArea = parseFloat(document.getElementById('roofArea').value);
+  const gwDepth = parseFloat(document.getElementById('gwDepth').value);
+  const persons = parseInt(document.getElementById('persons').value, 10);
+
+  setErr('coordError', (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180)
+    ? 'Enter valid latitude (-90 to 90) and longitude (-180 to 180).' : '');
+  setErr('roofAreaError', (!Number.isFinite(roofArea) || roofArea < 10 || roofArea > 5000)
+    ? 'Roof area must be between 10 and 5000 m².' : '');
+  setErr('gwDepthError', (!Number.isFinite(gwDepth) || gwDepth < 1 || gwDepth > 80)
+    ? 'Groundwater depth must be between 1 and 80 m.' : '');
+  setErr('personsError', (!Number.isFinite(persons) || persons < 1 || persons > 500)
+    ? 'Household size must be between 1 and 500 persons.' : '');
+  return ok;
+}
+
+function setLoadingState(lat, lon) {
+  const btn = document.getElementById('calcBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Calculating...'; }
+  const errEl = document.getElementById('liveErrorBanner');
+  if (errEl) {
+    errEl.style.display = 'block';
+    errEl.innerHTML = `<div class="alert alert-warn">⏳ Fetching 20-year NASA POWER rainfall for <b>${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E</b>...</div>`;
+  }
+}
+
+function showFatalError(msg, lat, lon) {
+  const btn = document.getElementById('calcBtn');
+  if (btn) { btn.disabled = false; btn.textContent = '⚡ Calculate'; }
+  const errEl = document.getElementById('liveErrorBanner');
+  if (errEl) {
+    errEl.style.display = 'block';
+    errEl.innerHTML = `<div class="alert alert-danger" role="alert">
+      ❌ <b>Could not load rainfall data</b> (${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E): ${esc(msg)}
+      <div style="margin-top:8px"><button type="button" class="btn-sm" onclick="calculate(true)">🔄 Retry</button></div>
+    </div>`;
+  }
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+}
+
+async function calculate(forceRefresh = false) {
+  if (!validatePlannerInputs()) return;
+
+  const seq = ++_calcSeq;
+  if (_activeAbort) { try { _activeAbort.abort(); } catch (_) {} }
+  _activeAbort = new AbortController();
+
+  const city = document.getElementById('city').value;
+  const lat = parseFloat(document.getElementById('latInput').value);
+  const lon = parseFloat(document.getElementById('lonInput').value);
+  const roofArea = parseFloat(document.getElementById('roofArea').value);
+  const roofType = document.getElementById('roofType').value;
+  const soilType = document.getElementById('soilType').value;
+  const gwDepth = parseFloat(document.getElementById('gwDepth').value);
+  const persons = parseInt(document.getElementById('persons').value, 10);
+  const perPerson = parseFloat(document.getElementById('perPersonUse').value) || 50;
+  const tankOverride = parseFloat(document.getElementById('tankOverride').value) || 0;
+  const waterValue = parseFloat(document.getElementById('waterValue').value) || 50;
+
+  setLoadingState(lat, lon);
+
+  let rainSeries;
+  try {
+    rainSeries = await fetchNasaPowerRain(lat, lon, forceRefresh, _activeAbort.signal);
+  } catch (err) {
+    if (err.name === 'AbortError' || seq !== _calcSeq) return;
+    showFatalError(err.message, lat, lon);
+    return;
+  }
+
+  if (seq !== _calcSeq) return;
+  const btn = document.getElementById('calcBtn');
+  if (btn) { btn.disabled = false; btn.textContent = '⚡ Calculate'; }
+  const errEl = document.getElementById('liveErrorBanner');
+  if (errEl) errEl.style.display = 'none';
+
+  const { monthlyRain, dailyRain, dailyMonth, dailyYearIdx, yearLabels, yearCount } = rainSeries;
+  const runoffCoeff = RUNOFF[roofType];
+  const dailyDemandL = persons * perPerson;
+  const annualRain = monthlyRain.reduce((a, b) => a + b, 0);
+  const annualYieldL = annualRain * roofArea * runoffCoeff * 0.85;
+  const annualDemand = dailyDemandL * 365;
+
+  const monthlyYield = monthlyRain.map(r => r * roofArea * runoffCoeff * 0.85);
+  const monthlyDemand = MONTH_DAYS.map(d => dailyDemandL * d);
+
+  const autoSized = tankOverride === 0;
+  let autoSizeResult = null;
+  let tankSize;
+  if (autoSized) {
+    autoSizeResult = autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandL);
+    tankSize = autoSizeResult.size;
+  } else {
+    tankSize = Math.max(0.5, tankOverride);
+  }
+
+  const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandL, tankSize);
+
+  const designStormMm = 25;
+  const rechargePitVol = Math.max(0.25, (designStormMm * roofArea * runoffCoeff * 0.85) / 1000);
+  const pitDepth = rechargePitVol > 4 ? 1.5 : 1.0;
+  const pitDiam = Math.sqrt((4 * rechargePitVol) / (Math.PI * pitDepth));
+  const infRate = INFIL[soilType];
+  const pitAreaM2 = Math.PI * (pitDiam / 2) ** 2;
+  const drainHrs = (rechargePitVol * 1000) / (infRate * pitAreaM2);
+
+  const costTank = tankSize * _rates.tankPerM3;
+  const costPit = _rates.pitFixed + rechargePitVol * _rates.pitPerM3;
+  const costFilter = _rates.filterFlat;
+  const totalCost = costTank + costPit + costFilter;
+  const annualSaved = (Math.min(annualYieldL, annualDemand) / 1000) * waterValue;
+  const payback = totalCost / Math.max(1, annualSaved);
+
+  const rScore = Math.min(100, (annualRain / 600) * 100);
+  const rpScore = Math.min(100, (roofArea / persons / 15) * 100);
+  const soilScore = SOIL_SCORE[soilType];
+  const gwScore = gwDepth <= 5 ? 20 : gwDepth <= 10 ? 50 : gwDepth <= 20 ? 75 : 100;
+  const demCovScore = Math.min(100, (annualYieldL / annualDemand) * 100);
+  const totalScore = rScore * 0.30 + rpScore * 0.20 + soilScore * 0.20 + gwScore * 0.15 + demCovScore * 0.15;
+  const verdict = totalScore >= 70 ? 'Highly Feasible ✅' : totalScore >= 40 ? 'Feasible with Conditions ⚠️' : 'Marginal ❌';
+  const scores = { rainfall: rScore, roofPerPerson: rpScore, soil: soilScore, gw: gwScore, demandCov: demCovScore };
+
+  const years = yearCount;
+  const summerTotals = new Array(years).fill(0);
+  const drySpells = new Array(years).fill(0);
+  const curDryArr = new Array(years).fill(0);
+  const rainDaysCounts = new Array(years).fill(0);
+
+  for (let i = 0; i < dailyRain.length; i++) {
+    const mon = dailyMonth[i];
+    if (!SUMMER.has(mon)) continue;
+    const y = dailyYearIdx[i];
+    const r = dailyRain[i] || 0;
+    summerTotals[y] += r;
+    if (r >= 2.5) { rainDaysCounts[y]++; curDryArr[y] = 0; }
+    else { curDryArr[y]++; if (curDryArr[y] > drySpells[y]) drySpells[y] = curDryArr[y]; }
+  }
+
+  const meanSummer = summerTotals.reduce((a, b) => a + b, 0) / years;
+  const stdSummer = Math.sqrt(summerTotals.reduce((a, b) => a + (b - meanSummer) ** 2, 0) / years) || 1;
+  const spiVals = summerTotals.map(v => (v - meanSummer) / stdSummer);
+  const meanSPI = spiVals.reduce((a, b) => a + b, 0) / years;
+  const worstSPI = Math.min(...spiVals);
+  const meanDrySpell = drySpells.reduce((a, b) => a + b, 0) / years;
+  const p10DS = percentile(drySpells, 10), p90DS = percentile(drySpells, 90);
+  const p10Rain = percentile(summerTotals, 10), p90Rain = percentile(summerTotals, 90);
+  const meanRainDays = rainDaysCounts.reduce((a, b) => a + b, 0) / years;
+  const historicalMeanSummer = meanSummer;
+  const deficit = Math.max(0, historicalMeanSummer - meanSummer);
+  const longDryThreshold = Math.round(meanDrySpell * 1.5);
+  const longDryYears = drySpells.filter(d => d > longDryThreshold).length;
+
+  const yearScores = [];
+  const classCounts = { mild: 0, mod: 0, sev: 0, ext: 0 };
+  for (let y = 0; y < years; y++) {
+    const yScore = computeSummerScoreForYear(summerTotals[y], drySpells[y], rainDaysCounts[y], historicalMeanSummer, stdSummer);
+    yearScores.push(yScore);
+    if (yScore <= 25) classCounts.mild++;
+    else if (yScore <= 50) classCounts.mod++;
+    else if (yScore <= 75) classCounts.sev++;
+    else classCounts.ext++;
+  }
+  const stressScore = yearScores.reduce((a, b) => a + b, 0) / years;
+
+  const worstDry = Math.max(...drySpells);
+  const extraDemandL = dailyDemandL * 1.2;
+  let testTank = tankSize * 1000;
+  let survivedDays = 0;
+  for (let d = 0; d < worstDry; d++) {
+    testTank -= extraDemandL;
+    if (testTank < 0) break;
+    survivedDays++;
+  }
+  const survivalOk = survivedDays >= worstDry;
+  const extraStorage = survivalOk ? 0 : (worstDry - survivedDays) * extraDemandL / 1000;
+
+  const summerData = {
+    meanDrySpell, p10DrySpell:p10DS, p90DrySpell:p90DS,
+    meanSummer, p10Rain, p90Rain,
+    meanSPI, worstSPI, meanRainDays, deficit,
+    stressScore, classCounts, years,
+    longDryYears, longDryThreshold,
+    worstDry, survivedDays, survivalOk, extraStorage
+  };
+
+  const backtestData = computeSummerBacktest(summerTotals, drySpells, rainDaysCounts, yearLabels, yearScores);
+
+  const medianYearIdx = Math.min(years - 1, Math.floor(years / 2));
+  let sliceStart = 0;
+  for (let y = 0; y < medianYearIdx; y++) sliceStart += rainSeries.yearDayCounts[y];
+  const sliceLen = rainSeries.yearDayCounts[medianYearIdx] || 365;
+  const medianTankLevel = sim.tankLevel.slice(sliceStart, sliceStart + sliceLen + 1);
+
+  _lastResult = {
+    tankSize, annualDemand, dailyDemandL, roofArea, runoffCoeff, rechargePitVol, annualSaved,
+    city, lat, lon, totalScore, verdict, annualYieldL, avgCoverage: sim.avgCoverage, stressScore, payback,
+    inputs: { city, lat, lon, roofArea, roofType, soilType, gwDepth, persons, perPerson, tankOverride, waterValue }
+  };
+
+  const statusBar = document.getElementById('dataStatusBar');
+  if (statusBar) {
+    statusBar.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span>📍 ${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E</span>
+      <span class="status-pill ok">🛰️ NASA POWER ${esc(rainSeries.startYear)}–${esc(rainSeries.endYear)} (${rainSeries.fromCache ? 'cached' : 'live'})</span>
+    </div>
+    <button type="button" class="btn-sm" onclick="calculate(true)">🔄 Refresh Rainfall</button>`;
+  }
+
+  document.getElementById('tab1').innerHTML = renderFeasibility(scores, totalScore, verdict);
+  const usedLAnnual = (sim.totalDemand - sim.totalShortfall) / years;
+  document.getElementById('tab2').innerHTML = renderYield(annualYieldL, monthlyYield, annualDemand, usedLAnnual, roofArea, runoffCoeff, roofType, monthlyRain);
+  document.getElementById('tab3').innerHTML = renderTank(tankSize, autoSized, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType, roofArea, runoffCoeff);
+  document.getElementById('tab4').innerHTML = renderSim(sim, tankSize, autoSizeResult, dailyDemandL);
+  document.getElementById('tab5').innerHTML = `
+    <div class="section-title">Chart A — Monthly Yield vs Demand</div>
+    <div class="chart-wrap">${buildBarChart(monthlyYield, monthlyDemand)}</div>
+    <div class="section-title" style="margin-top:16px">Chart B — Typical Year (${esc(yearLabels[medianYearIdx])}) Daily Tank Level</div>
+    <div class="chart-wrap">${buildTankChart(medianTankLevel, tankSize * 1000)}</div>`;
+  document.getElementById('tab6').innerHTML = renderSummer(summerData, tankSize);
+  document.getElementById('tab7').innerHTML = renderForecast(tankSize);
+  document.getElementById('tab8').innerHTML = renderValidation(backtestData, roofArea, roofType);
+  renderHouseholdValidationSection();
+
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  initForecast();
+}
+
+function initForecast(dailyMm, dates) {
+  if (!_lastResult) return;
+  const tbody = document.getElementById('forecastBody');
+  if (!tbody) return;
+  const rains = Array.isArray(dailyMm) ? dailyMm : new Array(7).fill(0);
+  const dateList = Array.isArray(dates) ? dates : [];
+  tbody.innerHTML = '';
+  for (let d = 0; d < 7; d++) {
+    const row = document.createElement('tr');
+    const dayLabel = dateList[d] ? `Day ${d + 1} <span style="font-size:0.7rem;color:var(--text3)">(${esc(dateList[d])})</span>` : `Day ${d + 1}`;
+    const val = Number.isFinite(Number(rains[d])) ? Number(rains[d]).toFixed(1) : '0.0';
+    row.innerHTML = `<td>${dayLabel}</td><td><input type="number" class="f-rain" data-day="${d + 1}" value="${esc(val)}" min="0" step="0.1" oninput="runForecast()"></td><td class="f-tank-l">—</td><td class="f-tank-pct">—</td>`;
+    tbody.appendChild(row);
+  }
+  runForecast();
+}
+
+function runForecast() {
+  if (!_lastResult) return;
+  const { tankSize, dailyDemandL, roofArea, runoffCoeff } = _lastResult;
+  const curLEl = document.getElementById('currentTank');
+  if (!curLEl) return;
+  const parsedCur = parseFloat(curLEl.value);
+  const curL = isNaN(parsedCur) ? tankSize*500 : Math.max(0, parsedCur);
+  const tankMaxL = tankSize * 1000;
+  const rains = [...document.querySelectorAll('.f-rain')].map(el=>parseFloat(el.value)||0);
+  const levels = [curL];
+  const cells = document.querySelectorAll('#forecastBody tr');
+  let alerts = '';
+
+  rains.forEach((rain, i) => {
+    const pot = rain * roofArea * runoffCoeff * 0.85;
+    const prev = levels[i];
+    const space = tankMaxL - prev;
+    const harv = Math.min(pot, Math.max(0,space));
+    const after = Math.min(tankMaxL, Math.max(0, prev + harv - dailyDemandL));
+    levels.push(after);
+    const pct = (after/tankMaxL*100).toFixed(1);
+    if (cells[i]) {
+      cells[i].querySelectorAll('td')[2].textContent = after.toFixed(0);
+      cells[i].querySelectorAll('td')[3].textContent = pct + '%';
+    }
+    if (rain > 50) alerts += `<div class="alert alert-warn">⚠️ Heavy rain expected Day ${i+1} — ensure overflow pipe is clear</div>`;
+  });
+
+  const total7DayRain = rains.reduce((a,b)=>a+b,0);
+  const finalPct = levels[7]/tankMaxL;
+  if (total7DayRain < 5 && finalPct < 0.2) alerts += `<div class="alert alert-danger">🚨 Dry week with low storage — arrange alternative supply</div>`;
+  if (!alerts) alerts = `<div class="alert alert-ok">✅ No critical alerts for this week</div>`;
+
+  const alertEl = document.getElementById('forecastAlerts');
+  if (alertEl) alertEl.innerHTML = alerts;
+  const chartEl = document.getElementById('forecastChart');
+  if (chartEl) chartEl.innerHTML = buildForecastChart(levels, tankMaxL);
+}
+
+function switchTab(n) {
+  for (let i=1;i<=8;i++){
+    document.getElementById(`tab${i}`).classList.toggle('active', i===n);
+    const btn = document.getElementById(`tbtn${i}`);
+    btn.setAttribute('aria-selected', i===n ? 'true':'false');
+  }
+  if (n===7) setTimeout(runForecast,50);
+}
+
+function toggleCollapse(btn) {
+  const body = btn.nextElementSibling;
+  const open = body.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+  btn.querySelector('span').textContent = open ? '▲' : '▼';
+}
+
+(function initTheme(){
+  const savedTheme = (() => { try { return localStorage.getItem('rwh_theme'); } catch (_) { return null; } })();
+  const prefDark = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (prefDark) {
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('themeBtn').textContent='☀️ Light';
+  }
+})();
+
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const next = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  try { localStorage.setItem('rwh_theme', next); } catch (_) {}
+});
+
+document.querySelectorAll('#roofType,#soilType').forEach(el=>el.addEventListener('change',()=>{
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(()=>{ if (window._plannerUnlocked) calculate(false); }, 300);
+}));
+document.querySelectorAll('#roofArea,#gwDepth,#persons,#perPersonUse,#tankOverride,#waterValue').forEach(el=>el.addEventListener('input',()=>{
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(()=>{ if (window._plannerUnlocked) calculate(false); }, 300);
+}));
+</script>
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="./shell.js"></script>
+</body>
+</html>
