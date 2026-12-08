@@ -294,6 +294,56 @@ tr:hover td { background: var(--panel-2); }
 [data-theme="light"] .alert-warn { background: #fbf1dc; color: #5c3c04; }
 [data-theme="light"] .alert-danger { background: #fbe8e6; color: #6e1c16; }
 [data-theme="light"] .alert-ok { background: #e9f2e4; color: #244018; }
+.disclaimer-permanent {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  margin: 0 0 14px 0;
+  font-weight: 600;
+  background: #282012;
+  color: #f3d28f;
+  border: 1px solid var(--warning);
+  border-left: 4px solid var(--warning);
+  overflow-wrap: anywhere;
+}
+[data-theme="light"] .disclaimer-permanent { background: #fbf1dc; color: #5c3c04; }
+.tab-data-line {
+  font-size: 0.72rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 8px;
+  line-height: 1.4;
+}
+.input-hint {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.active-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.2);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.weights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.weights-grid input[type="number"] {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 0.84rem;
+}
 /* ===== FORECAST TABLE ===== */
 .forecast-tbl input[type="number"] { width: 80px; padding: 4px 6px; }
 /* ===== COLLAPSIBLE ===== */
@@ -766,6 +816,11 @@ svg text { font-family: system-ui, -apple-system, 'Noto Sans Kannada', 'Noto San
             <option value="Jaipur" data-i18n-opt="city_Jaipur">Jaipur</option>
             <option value="Ahmedabad" data-i18n-opt="city_Ahmedabad">Ahmedabad</option>
             <option value="Pune" data-i18n-opt="city_Pune">Pune</option>
+            <option value="Kochi" data-i18n-opt="city_Kochi">Kochi</option>
+            <option value="Lucknow" data-i18n-opt="city_Lucknow">Lucknow</option>
+            <option value="Bhopal" data-i18n-opt="city_Bhopal">Bhopal</option>
+            <option value="Chandigarh" data-i18n-opt="city_Chandigarh">Chandigarh</option>
+            <option value="Guwahati" data-i18n-opt="city_Guwahati">Guwahati</option>
             <option value="Custom" data-i18n-opt="city_Custom">Custom Coordinates</option>
           </select>
         </div>
@@ -788,12 +843,30 @@ svg text { font-family: system-ui, -apple-system, 'Noto Sans Kannada', 'Noto San
 
         <div class="form-group">
           <label for="roofType" data-i18n="labelRoofType">Roof Type</label>
-          <select id="roofType">
-            <option value="RCC" data-i18n-opt="roof_RCC">RCC Flat (runoff 0.90)</option>
-            <option value="Mangalore" data-i18n-opt="roof_Mangalore">Mangalore Tile (0.80)</option>
-            <option value="Metal" data-i18n-opt="roof_Metal">Metal Sheet (0.85)</option>
+          <select id="roofType" onchange="onRoofTypeChange()">
+            <option value="RCC" data-i18n-opt="roof_RCC">RCC / Concrete Flat (0.85)</option>
+            <option value="Metal" data-i18n-opt="roof_Metal">GI / Metal Sheet (0.90)</option>
+            <option value="Mangalore" data-i18n-opt="roof_Mangalore">Tiled / Mangalore Tile (0.75)</option>
             <option value="Thatch" data-i18n-opt="roof_Thatch">Thatch (0.60)</option>
           </select>
+        </div>
+
+        <div class="form-group">
+          <label for="runoffCoeffInput" data-i18n="labelRunoffCoeff">Runoff Coefficient (C)</label>
+          <input type="number" id="runoffCoeffInput" value="0.85" min="0.10" max="1.00" step="0.01" oninput="onAssumptionInput()">
+          <div class="input-hint" id="runoffRangeHint" data-i18n="hintRangeRCC">Range: 0.80–0.85 (default 0.85)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="systemEffInput" data-i18n="labelSystemEff">Overall System Efficiency (0.50–1.00)</label>
+          <input type="number" id="systemEffInput" value="0.85" min="0.50" max="1.00" step="0.01" oninput="onAssumptionInput()">
+          <div class="input-hint" data-i18n="hintSystemEff">Covers filter and minor losses. First-flush is set separately below.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="firstFlushInput" data-i18n="labelFirstFlush">First-flush diversion (mm per rain day)</label>
+          <input type="number" id="firstFlushInput" value="1" min="0" max="5" step="0.5" oninput="onAssumptionInput()">
+          <div class="input-hint" data-i18n="hintFirstFlush">Allowed 0–5 mm. Subtracted on every rain day before yield &amp; tank balance.</div>
         </div>
 
         <div class="form-group">
@@ -824,6 +897,19 @@ svg text { font-family: system-ui, -apple-system, 'Noto Sans Kannada', 'Noto San
         <div class="form-group">
           <label for="tankOverride" data-i18n="labelTankOverride">Tank Size Override (m³, 0 = auto)</label>
           <input type="number" id="tankOverride" value="0" min="0" max="500" step="0.5">
+        </div>
+
+        <div class="form-group">
+          <label for="sizingMethodSelect" data-i18n="labelSizingMethod">Auto Tank Sizing Method</label>
+          <select id="sizingMethodSelect" onchange="onSizingMethodChange(this.value)">
+            <option value="coverage" data-i18n-opt="sizingCoverage">Coverage method (≥90% of unlimited)</option>
+            <option value="dryspell" data-i18n-opt="sizingDrySpell">Days of dry-spell supply</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="drySpellDaysGroup">
+          <label for="drySpellDaysInput" data-i18n="labelDrySpellDays">Dry-spell supply days (N)</label>
+          <input type="number" id="drySpellDaysInput" value="30" min="1" max="365" step="1" oninput="onDrySpellDaysChange(this.value)">
         </div>
 
         <div class="form-group">
@@ -890,15 +976,33 @@ const I18N = {
     city_Jaipur: 'Jaipur',
     city_Ahmedabad: 'Ahmedabad',
     city_Pune: 'Pune',
+    city_Kochi: 'Kochi',
+    city_Lucknow: 'Lucknow',
+    city_Bhopal: 'Bhopal',
+    city_Chandigarh: 'Chandigarh',
+    city_Guwahati: 'Guwahati',
     city_Custom: 'Custom Coordinates',
     labelLat: 'Latitude (°N)',
     labelLon: 'Longitude (°E)',
     labelRoofArea: 'Roof Area (m²)',
     labelRoofType: 'Roof Type',
-    roof_RCC: 'RCC Flat (runoff 0.90)',
-    roof_Mangalore: 'Mangalore Tile (0.80)',
-    roof_Metal: 'Metal Sheet (0.85)',
+    roof_RCC: 'RCC / Concrete Flat (0.85)',
+    roof_Mangalore: 'Tiled / Mangalore Tile (0.75)',
+    roof_Metal: 'GI / Metal Sheet (0.90)',
     roof_Thatch: 'Thatch (0.60)',
+    labelRunoffCoeff: 'Runoff Coefficient (C)',
+    hintRangeRCC: 'Range: 0.80–0.85 (default 0.85)',
+    hintRangeMetal: 'Range: 0.90–0.95 (default 0.90)',
+    hintRangeMangalore: 'Range: 0.75–0.80 (default 0.75)',
+    hintRangeThatch: 'Default: 0.60 (unlined/organic)',
+    labelSystemEff: 'Overall System Efficiency (0.50–1.00)',
+    hintSystemEff: 'Covers filter and minor losses. First-flush is set separately below.',
+    labelFirstFlush: 'First-flush diversion (mm per rain day)',
+    hintFirstFlush: 'Allowed 0–5 mm. Subtracted on every rain day before yield & tank balance.',
+    labelSizingMethod: 'Auto Tank Sizing Method',
+    sizingCoverage: 'Coverage method (≥90% of unlimited)',
+    sizingDrySpell: 'Days of dry-spell supply',
+    labelDrySpellDays: 'Dry-spell supply days (N)',
     labelSoilType: 'Soil Type',
     soil_Sandy: 'Sandy',
     soil_Loamy: 'Loamy',
@@ -938,11 +1042,11 @@ const I18N = {
     feasSubTitle: 'Weighted Sub-Scores (5 Factors)',
     pts: 'pts',
     yieldFormulaTitle: '📐 Yield Formula (Runoff-Coefficient Method)',
-    yieldFormulaDefs: '<b>Q</b> = harvestable volume (L) &nbsp;|&nbsp; <b>R</b> = rainfall (mm) &nbsp;|&nbsp; <b>A</b> = roof area (m²) &nbsp;|&nbsp; <b>C</b> = runoff coefficient &nbsp;|&nbsp; <b>0.85</b> = system efficiency (first-flush + pipe losses)',
-    yieldThisRun: '<b>This run:</b> R = {rain} mm/yr &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; Q<sub>annual</sub> = <b>{rain} × {area} × {coeff} × 0.85 = {yield} L</b>',
+    yieldFormulaDefs: '<b>Q</b> = harvestable volume (L) &nbsp;|&nbsp; <b>R<sub>eff</sub></b> = effective rainfall after {ff} mm/rain-day first-flush &nbsp;|&nbsp; <b>A</b> = roof area (m²) &nbsp;|&nbsp; <b>C</b> = runoff coefficient &nbsp;|&nbsp; <b>{eff}</b> = system efficiency',
+    yieldThisRun: '<b>This run:</b> R<sub>raw</sub> = {rawRain} mm/yr (R<sub>eff</sub> = {rain} mm/yr after {ff} mm first-flush) &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; η = {eff} &nbsp;|&nbsp; Q<sub>annual</sub> = <b>{yield} L</b>',
     yieldDailyBtn: '🌧️ Quick Yield from a Single Day\'s Rainfall',
     yieldDailyLabel: 'Daily Rainfall (mm)',
-    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">harvestable from {rain} mm of rain ({area} m² × C {coeff} × 0.85 eff.)</span>',
+    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">harvestable from {rain} mm rain (eff. {effRain} mm after {ff} mm first-flush × {area} m² × C {coeff} × {eff} eff.)</span>',
     statPotYield: 'Annual Potential Yield (kL)',
     statActuallyUsed: 'Actually Used from Tank (kL/yr avg)',
     statOverflow: 'Overflow / Surplus to Pit (kL/yr avg)',
@@ -969,14 +1073,15 @@ const I18N = {
     rcNote_Mangalore: 'Porous clay surface absorbs ~10–15% of first rain',
     rcName_Thatch: 'Thatch / Organic',
     rcNote_Thatch: 'High absorption and debris contamination; least suitable',
-    rcFootnote: '✓ = your selected roof type &nbsp;|&nbsp; 0.85 efficiency factor accounts for first-flush discards (~2 mm), pipe friction, and spillage. IS 15797 (BIS) recommends 0.75–0.95 depending on roof condition.',
+    rcFootnote: '✓ = your selected roof type &nbsp;|&nbsp; System efficiency ({eff}) covers filter and minor losses; first-flush ({ff} mm/rain-day) is subtracted separately.',
     tankTitle: 'Storage Tank',
     tankSizeLabel: 'Tank Size ({mode})',
     modeAuto: 'auto',
     modeUser: 'user',
     tankCostLabel: 'Tank Cost',
     pitTitle: 'Recharge Pit Sizer (25 mm Design Storm)',
-    pitFormula: 'Design volume = 25 mm × {area} m² × {coeff} × 0.85 ÷ 1000 = <b>{vol} m³</b>',
+    pitFormula: 'Design volume = 25 mm × {area} m² × {coeff} × {eff} ÷ 1000 = <b>{vol} m³</b>',
+    pitRuleNote: 'Common Indian rule-of-thumb (CGWB / practical guides). Local bylaws may differ.',
     pitVolLabel: 'Pit Volume (25 mm storm)',
     pitDimLabel: 'Diameter × Depth',
     pitDrainLabel: 'Drain-down Time',
@@ -1154,7 +1259,66 @@ const I18N = {
     country_Spain: 'Spain',
     'country_United Arab Emirates': 'United Arab Emirates',
     editInputs: 'Edit inputs',
-    summaryBarText: '{city} · {area} m² roof · {persons} people'
+    summaryBarText: '{city} · {area} m² roof · {persons} people',
+    permDisclaimer: 'This is a rainfall-based water-stress outlook using NASA POWER satellite/model data (2006-2025). It is not a verified impact forecast and has not been back-tested against real household water shortages.',
+    tabDataLine: 'Data: NASA POWER PRECTOTCORR ({lat}, {lon}) | Period: {start}-{end} | Note: satellite/model estimate, not rain-gauge.',
+    valSourcesTitle: 'Data sources and limitations',
+    valSrcNasa: 'NASA POWER PRECTOTCORR (daily rainfall, {start}–{end}): last loaded {time}',
+    valSrcMeteo7: 'Open-Meteo (7-day precipitation forecast): last loaded {time}',
+    valSrcMeteoTemp: 'Open-Meteo (summer heat-map temperature): last loaded {time}',
+    valSrcNotLoaded: 'Not loaded yet (open Summer tab to load)',
+    valLimGauge: 'NASA POWER vs IMD rain gauges: NASA POWER is a satellite/model estimate on a coarse grid and can differ from gauge readings, especially for heavy and local rain.',
+    valLimSeverity: 'The summer severity classes are unvalidated.',
+    valLimCosts: 'Cost rates are assumptions and are editable.',
+    valLimScope: 'Water quality treatment and structural design are out of scope.',
+    valStandardsTitle: 'Standards reference',
+    valStd1: 'IS 15797:2008 (Roof top rainwater harvesting — Guidelines)',
+    valStd2: 'CGWB Manual on Artificial Recharge of Ground Water',
+    valStdNote: 'Check the current edition and your local bylaws.',
+    imdCompareTitle: 'NASA POWER 20-yr Mean vs Approximate IMD Annual Normal',
+    imdApproxLabel: 'approximate, verify against IMD',
+    imdDiffLabel: 'Difference: {diff}%',
+    imdCustomNa: 'Custom coordinates — no preset IMD normal available.',
+    tankRuleText: 'Auto tank size = smallest standard size that achieves ≥ 90% of the maximum demand coverage obtained with unlimited storage.',
+    tankUnlimitedCov: 'Unlimited-Storage Coverage',
+    tankAutoCov: 'Auto Tank ({size} m³) Coverage',
+    tankMethodSwitchLabel: 'Sizing Method:',
+    tankDrySpellResult: 'Days of dry-spell supply ({days} d × {daily} L/d = {rawM3} m³ → {size} m³ std)',
+    tankCoverageResult: 'Coverage method ({size} m³, {cov}% coverage)',
+    activeBadge: 'Active',
+    overrideActiveNote: 'User tank override ({size} m³) is currently active.',
+    sumWeightsTitle: 'Severity Score Weights (auto-normalised to 100%)',
+    sumWDeficit: 'Rainfall deficit',
+    sumWDry: 'Longest dry spell',
+    sumWSpi: 'SPI',
+    sumWRainDays: 'Rain days',
+    sumNormDisplay: 'Normalised: {d}% / {dr}% / {s}% / {r}%',
+    spiCatNearNormal: 'Near normal or wetter',
+    spiCatModerate: 'Moderate',
+    spiCatSevere: 'Severe',
+    spiCatExtreme: 'Extreme',
+    sumFreqTitle: '20-Year Frequency Distribution (Severity Class & SPI Category)',
+    sumFreqSeverityCol: 'Severity Class',
+    sumFreqSpiCol: 'SPI Category (thresholds: ≤-1.0 Mod, ≤-1.5 Sev, ≤-2.0 Ext)',
+    sumFreqCountCol: 'Years',
+    sumFreqPctCol: '%',
+    sumFreqNote: 'Classification can change with small weight or threshold adjustments.',
+    sumYearlySpiTitle: '20-Year Summer SPI & Stress Breakdown',
+    thYear: 'Year',
+    thSummerRain: 'Mar–May Rain',
+    thDrySpell: 'Max Dry Spell',
+    thSpiCat: 'SPI & Category',
+    thStressScore: 'Stress Score',
+    sensBtn: '🔬 Sensitivity / Uncertainty Analysis (Runoff, Efficiency, Demand)',
+    sensDesc: 'Vary runoff coefficient (−0.05, 0, +0.05), system efficiency (0.75, 0.85, 0.90), and demand (−20%, 0, +20%) around your current inputs.',
+    sensRangeTitle: 'Result Ranges (Min – Max across scenarios)',
+    sensFeasRange: 'Feasibility Score: {min} – {max}',
+    sensCovRange: 'Demand Coverage: {min}% – {max}%',
+    sensTankRange: 'Recommended Tank: {min} – {max} m³',
+    sensBaseCase: 'Base Case',
+    thScenario: 'Scenario (Runoff / Eff / Demand)',
+    thFeasScore: 'Feasibility',
+    thRecTank: 'Rec. Tank'
   },
 
   // NEEDS NATIVE REVIEW
@@ -1186,15 +1350,35 @@ const I18N = {
     city_Jaipur: 'ಜೈಪುರ',
     city_Ahmedabad: 'ಅಹಮದಾಬಾದ್',
     city_Pune: 'ಪುಣೆ',
+    // NEEDS NATIVE REVIEW
+    city_Kochi: 'ಕೊಚ್ಚಿ',
+    city_Lucknow: 'ಲಕ್ನೋ',
+    city_Bhopal: 'ಭೋಪಾಲ್',
+    city_Chandigarh: 'ಚಂಡೀಗಢ',
+    city_Guwahati: 'ಗುವಾಹಟಿ',
     city_Custom: 'ಬೇರೆ ಸ್ಥಳದ ಅಕ್ಷಾಂಶ/ರೇಖಾಂಶ',
     labelLat: 'ಅಕ್ಷಾಂಶ (°N)',
     labelLon: 'ರೇಖಾಂಶ (°E)',
     labelRoofArea: 'ಮೇಲ್ಛಾವಣಿ ವಿಸ್ತೀರ್ಣ (m²)',
     labelRoofType: 'ಮೇಲ್ಛಾವಣಿ ವಿಧ',
-    roof_RCC: 'RCC ತಾರಸಿ (0.90)',
-    roof_Mangalore: 'ಮಂಗಳೂರು ಹಂಚು (0.80)',
-    roof_Metal: 'ಲೋಹದ ಶೀಟ್ (0.85)',
+    // NEEDS NATIVE REVIEW
+    roof_RCC: 'RCC / ಕಾಂಕ್ರೀಟ್ ತಾರಸಿ (0.85)',
+    roof_Mangalore: 'ಹಂಚು / ಮಂಗಳೂರು ಹಂಚು (0.75)',
+    roof_Metal: 'GI / ಲೋಹದ ಶೀಟ್ (0.90)',
     roof_Thatch: 'ಹುಲ್ಲು / ಚಪ್ಪರ (0.60)',
+    labelRunoffCoeff: 'ಹರಿವು ಗುಣಾಂಕ (C)',
+    hintRangeRCC: 'ವ್ಯಾಪ್ತಿ: 0.80–0.85 (ಡೀಫಾಲ್ಟ್ 0.85)',
+    hintRangeMetal: 'ವ್ಯಾಪ್ತಿ: 0.90–0.95 (ಡೀಫಾಲ್ಟ್ 0.90)',
+    hintRangeMangalore: 'ವ್ಯಾಪ್ತಿ: 0.75–0.80 (ಡೀಫಾಲ್ಟ್ 0.75)',
+    hintRangeThatch: 'ಡೀಫಾಲ್ಟ್: 0.60',
+    labelSystemEff: 'ಒಟ್ಟು ವ್ಯವಸ್ಥೆಯ ದಕ್ಷತೆ (0.50–1.00)',
+    hintSystemEff: 'ಫಿಲ್ಟರ್ ಮತ್ತು ಸಣ್ಣ ನಷ್ಟಗಳನ್ನು ಒಳಗೊಂಡಿದೆ. ಮೊದಲ ಮಳೆ ತಿರುವು ಕೆಳಗೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ.',
+    labelFirstFlush: 'ಮೊದಲ ಮಳೆ ತಿರುವು (ಪ್ರತಿ ಮಳೆ ದಿನಕ್ಕೆ mm)',
+    hintFirstFlush: '0–5 mm ಅನುಮತಿಸಲಾಗಿದೆ. ಪ್ರತಿ ಮಳೆ ದಿನದಲ್ಲೂ ನೀರು ಮತ್ತು ತೊಟ್ಟಿ ಲೆಕ್ಕಾಚಾರದ ಮೊದಲು ಕಳೆಯಲಾಗುತ್ತದೆ.',
+    labelSizingMethod: 'ಸ್ವಯಂ ತೊಟ್ಟಿ ಗಾತ್ರ ವಿಧಾನ',
+    sizingCoverage: 'ಬೇಡಿಕೆ ಪೂರೈಕೆ ವಿಧಾನ (ಅನಿಯಮಿತದ ≥90%)',
+    sizingDrySpell: 'ಒಣ ದಿನಗಳ ಪೂರೈಕೆ ವಿಧಾನ',
+    labelDrySpellDays: 'ಒಣ ದಿನಗಳ ಪೂರೈಕೆ ದಿನಗಳು (N)',
     labelSoilType: 'ಮಣ್ಣಿನ ವಿಧ',
     soil_Sandy: 'ಮರಳು ಮಣ್ಣು',
     soil_Loamy: 'ಫಲವತ್ತಾದ (ಲೋಮಿ) ಮಣ್ಣು',
@@ -1234,11 +1418,12 @@ const I18N = {
     feasSubTitle: 'ಪ್ರಮುಖ 5 ಅಂಶಗಳ ಅಂಕಗಳು',
     pts: 'ಅಂಕ',
     yieldFormulaTitle: '📐 ನೀರು ಸಂಗ್ರಹಣಾ ಸೂತ್ರ',
-    yieldFormulaDefs: '<b>Q</b> = ಸಿಗುವ ನೀರು (L) &nbsp;|&nbsp; <b>R</b> = ಮಳೆ (mm) &nbsp;|&nbsp; <b>A</b> = ಛಾವಣಿ ವಿಸ್ತೀರ್ಣ (m²) &nbsp;|&nbsp; <b>C</b> = ಹರಿವು ಗುಣಾಂಕ &nbsp;|&nbsp; <b>0.85</b> = ವ್ಯವಸ್ಥೆಯ ದಕ್ಷತೆ (ಮೊದಲ ಮಳೆ ಕೊಳೆ + ಪೈಪ್ ನಷ್ಟ)',
-    yieldThisRun: '<b>ಈ ಲೆಕ್ಕ:</b> R = {rain} mm/ವರ್ಷ &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; ವಾರ್ಷಿಕ ನೀರು = <b>{rain} × {area} × {coeff} × 0.85 = {yield} L</b>',
+    // NEEDS NATIVE REVIEW
+    yieldFormulaDefs: '<b>Q</b> = ಸಿಗುವ ನೀರು (L) &nbsp;|&nbsp; <b>R<sub>eff</sub></b> = {ff} mm ಮೊದಲ ಮಳೆ ಕಳೆದ ನಂತರದ ಮಳೆ &nbsp;|&nbsp; <b>A</b> = ಛಾವಣಿ ವಿಸ್ತೀರ್ಣ (m²) &nbsp;|&nbsp; <b>C</b> = ಹರಿವು ಗುಣಾಂಕ &nbsp;|&nbsp; <b>{eff}</b> = ವ್ಯವಸ್ಥೆಯ ದಕ್ಷತೆ',
+    yieldThisRun: '<b>ಈ ಲೆಕ್ಕ:</b> R<sub>raw</sub> = {rawRain} mm/ವರ್ಷ (R<sub>eff</sub> = {rain} mm/ವರ್ಷ) &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; η = {eff} &nbsp;|&nbsp; ವಾರ್ಷಿಕ ನೀರು = <b>{yield} L</b>',
     yieldDailyBtn: '🌧️ ಒಂದು ದಿನದ ಮಳೆಯಿಂದ ಸಿಗುವ ನೀರು ಲೆಕ್ಕ ಹಾಕಿ',
     yieldDailyLabel: 'ಒಂದು ದಿನದ ಮಳೆ (mm)',
-    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">{rain} mm ಮಳೆಯಿಂದ ಸಿಗುವ ನೀರು ({area} m² × C {coeff} × 0.85)</span>',
+    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">{rain} mm ಮಳೆಯಿಂದ (ಪರಿಣಾಮಕಾರಿ {effRain} mm × {area} m² × C {coeff} × {eff})</span>',
     statPotYield: 'ವಾರ್ಷಿಕ ಸಿಗಬಹುದಾದ ನೀರು (kL)',
     statActuallyUsed: 'ತೊಟ್ಟಿಯಿಂದ ನಿಜವಾಗಿ ಬಳಸಿದ ನೀರು (kL/ವರ್ಷ)',
     statOverflow: 'ಗುಂಡಿಗೆ ಹರಿದ ಹೆಚ್ಚುವರಿ ನೀರು (kL/ವರ್ಷ)',
@@ -1265,14 +1450,16 @@ const I18N = {
     rcNote_Mangalore: 'ಮೊದಲ ಮಳೆಯ ಸುಮಾರು 10–15% ನೀರನ್ನು ಹಂಚು ಹೀರುತ್ತದೆ',
     rcName_Thatch: 'ಹುಲ್ಲು / ಸಾವಯವ ಛಾವಣಿ',
     rcNote_Thatch: 'ಹೆಚ್ಚು ನೀರು ಹೀರುತ್ತದೆ ಮತ್ತು ಕಸ ಸೇರುತ್ತದೆ; ಕಡಿಮೆ ಸೂಕ್ತ',
-    rcFootnote: '✓ = ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಛಾವಣಿ &nbsp;|&nbsp; 0.85 ಅಂಶವು ಮೊದಲ ಮಳೆ ತೊಳೆಯುವಿಕೆ (~2 mm) ಮತ್ತು ಪೈಪ್ ನಷ್ಟವನ್ನು ಒಳಗೊಂಡಿದೆ. IS 15797 (BIS) 0.75–0.95 ಶಿಫಾರಸು ಮಾಡುತ್ತದೆ.',
+    // NEEDS NATIVE REVIEW
+    rcFootnote: '✓ = ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಛಾವಣಿ &nbsp;|&nbsp; ವ್ಯವಸ್ಥೆಯ ದಕ್ಷತೆ ({eff}) ಫಿಲ್ಟರ್ ಮತ್ತು ಸಣ್ಣ ನಷ್ಟಗಳನ್ನು ಒಳಗೊಂಡಿದೆ; ಮೊದಲ ಮಳೆ ({ff} mm/ದಿನ) ಪ್ರತ್ಯೇಕವಾಗಿ ಕಳೆಯಲಾಗುತ್ತದೆ.',
     tankTitle: 'ನೀರಿನ ತೊಟ್ಟಿ (ಟ್ಯಾಂಕ್)',
     tankSizeLabel: 'ತೊಟ್ಟಿಯ ಗಾತ್ರ ({mode})',
     modeAuto: 'ಸ್ವಯಂ ಆಯ್ಕೆ',
     modeUser: 'ಬಳಕೆದಾರರ ಆಯ್ಕೆ',
     tankCostLabel: 'ತೊಟ್ಟಿಯ ವೆಚ್ಚ',
     pitTitle: 'ಇಂಗು ಗುಂಡಿ ಅಳತೆ (25 mm ಮಳೆ ಲೆಕ್ಕದಲ್ಲಿ)',
-    pitFormula: 'ಗುಂಡಿ ಗಾತ್ರ = 25 mm × {area} m² × {coeff} × 0.85 ÷ 1000 = <b>{vol} m³</b>',
+    pitFormula: 'ಗುಂಡಿ ಗಾತ್ರ = 25 mm × {area} m² × {coeff} × {eff} ÷ 1000 = <b>{vol} m³</b>',
+    pitRuleNote: 'ಸಾಮಾನ್ಯ ಭಾರತೀಯ ನಿಯಮ (CGWB / ಪ್ರಾಯೋಗಿಕ ಮಾರ್ಗದರ್ಶಿ). ಸ್ಥಳೀಯ ಉಪನಿಯಮಗಳು ಭಿನ್ನವಾಗಿರಬಹುದು.',
     pitVolLabel: 'ಗುಂಡಿಯ ಗಾತ್ರ (25 mm ಮಳೆ)',
     pitDimLabel: 'ವ್ಯಾಸ × ಆಳ',
     pitDrainLabel: 'ನೀರು ಇಂಗುವ ಸಮಯ',
@@ -1450,7 +1637,67 @@ const I18N = {
     country_Spain: 'ಸ್ಪೇನ್',
     'country_United Arab Emirates': 'ಯುಎಇ (UAE)',
     editInputs: 'ವಿವರ ತಿದ್ದುಪಡಿ',
-    summaryBarText: '{city} · {area} m² ಛಾವಣಿ · {persons} ಜನರು'
+    summaryBarText: '{city} · {area} m² ಛಾವಣಿ · {persons} ಜನರು',
+    // NEEDS NATIVE REVIEW
+    permDisclaimer: 'ಇದು NASA POWER ಉಪಗ್ರಹ/ಮಾದರಿ ಡೇಟಾ (2006-2025) ಬಳಸುವ ಮಳೆ ಆಧಾರಿತ ನೀರಿನ ಒತ್ತಡದ ಮುನ್ನೋಟವಾಗಿದೆ. ಇದು ಪರಿಶೀಲಿಸಿದ ಪ್ರಭಾವದ ಮುನ್ಸೂಚನೆಯಲ್ಲ ಮತ್ತು ನೈಜ ಮನೆ ನೀರಿನ ಕೊರತೆಯ ವಿರುದ್ಧ ಪರೀಕ್ಷಿಸಲಾಗಿಲ್ಲ.',
+    tabDataLine: 'ಡೇಟಾ: NASA POWER PRECTOTCORR ({lat}, {lon}) | ಅವಧಿ: {start}-{end} | ಗಮನಿಸಿ: ಉಪಗ್ರಹ/ಮಾದರಿ ಅಂದಾಜು, ಮಳೆಮಾಪಕವಲ್ಲ.',
+    valSourcesTitle: 'ಡೇಟಾ ಮೂಲಗಳು ಮತ್ತು ಮಿತಿಗಳು',
+    valSrcNasa: 'NASA POWER PRECTOTCORR (ದೈನಂದಿನ ಮಳೆ, {start}–{end}): ಕೊನೆಯದಾಗಿ ಲೋಡ್ ಮಾಡಿದ್ದು {time}',
+    valSrcMeteo7: 'Open-Meteo (7-ದಿನದ ಮಳೆ ಮುನ್ಸೂಚನೆ): ಕೊನೆಯದಾಗಿ ಲೋಡ್ ಮಾಡಿದ್ದು {time}',
+    valSrcMeteoTemp: 'Open-Meteo (ಬೇಸಿಗೆ ತಾಪಮಾನ ನಕ್ಷೆ): ಕೊನೆಯದಾಗಿ ಲೋಡ್ ಮಾಡಿದ್ದು {time}',
+    valSrcNotLoaded: 'ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲ (ಲೋಡ್ ಮಾಡಲು ಬೇಸಿಗೆ ಟ್ಯಾಬ್ ತೆರೆಯಿರಿ)',
+    valLimGauge: 'NASA POWER vs IMD ಮಳೆಮಾಪಕಗಳು: NASA POWER ಒರಟು ಗ್ರಿಡ್‌ನಲ್ಲಿರುವ ಉಪಗ್ರಹ/ಮಾದರಿ ಅಂದಾಜಾಗಿದ್ದು, ಭಾರೀ ಮತ್ತು ಸ್ಥಳೀಯ ಮಳೆಗೆ ಮಳೆಮಾಪಕದ ವಾಚನಗಳಿಂದ ಭಿನ್ನವಾಗಿರಬಹುದು.',
+    valLimSeverity: 'ಬೇಸಿಗೆ ತೀವ್ರತೆಯ ವರ್ಗಗಳನ್ನು ಮೌಲ್ಯೀಕರಿಸಲಾಗಿಲ್ಲ.',
+    valLimCosts: 'ವೆಚ್ಚದ ದರಗಳು ಊಹೆಗಳಾಗಿವೆ ಮತ್ತು ಸಂಪಾದಿಸಬಹುದಾಗಿದೆ.',
+    valLimScope: 'ನೀರಿನ ಗುಣಮಟ್ಟದ ಶುದ್ಧೀಕರಣ ಮತ್ತು ರಚನಾತ್ಮಕ ವಿನ್ಯಾಸ ವ್ಯಾಪ್ತಿಯಿಂದ ಹೊರಗಿವೆ.',
+    valStandardsTitle: 'ಮಾನದಂಡಗಳ ಉಲ್ಲೇಖ',
+    valStd1: 'IS 15797:2008 (ಛಾವಣಿ ಮಳೆನೀರು ಕೊಯ್ಲು — ಮಾರ್ಗಸೂಚಿಗಳು)',
+    valStd2: 'CGWB ಅಂತರ್ಜಲ ಕೃತಕ ಮರುಪೂರಣ ಕೈಪಿಡಿ',
+    valStdNote: 'ಪ್ರಸ್ತುತ ಆವೃತ್ತಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ಥಳೀಯ ಉಪನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    imdCompareTitle: 'NASA POWER 20-ವರ್ಷದ ಸರಾಸರಿ vs ಅಂದಾಜು IMD ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಮಳೆ',
+    imdApproxLabel: 'ಅಂದಾಜು, IMD ಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ',
+    imdDiffLabel: 'ವ್ಯತ್ಯಾಸ: {diff}%',
+    imdCustomNa: 'ಕಸ್ಟಮ್ ನಿರ್ದೇಶಾಂಕಗಳು — ಪೂರ್ವನಿಗದಿತ IMD ಸಾಮಾನ್ಯ ಮಳೆ ಲಭ್ಯವಿಲ್ಲ.',
+    tankRuleText: 'ಸ್ವಯಂ ತೊಟ್ಟಿ ಗಾತ್ರ = ಅನಿಯಮಿತ ಸಂಗ್ರಹಣೆಯಿಂದ ಸಿಗುವ ಗರಿಷ್ಠ ಬೇಡಿಕೆ ಪೂರೈಕೆಯ ≥ 90% ಸಾಧಿಸುವ ಅತ್ಯಂತ ಚಿಕ್ಕ ಪ್ರಮಾಣಿತ ಗಾತ್ರ.',
+    tankUnlimitedCov: 'ಅನಿಯಮಿತ-ಸಂಗ್ರಹಣೆ ಪೂರೈಕೆ',
+    tankAutoCov: 'ಸ್ವಯಂ ತೊಟ್ಟಿ ({size} m³) ಪೂರೈಕೆ',
+    tankMethodSwitchLabel: 'ಗಾತ್ರ ವಿಧಾನ:',
+    tankDrySpellResult: 'ಒಣ ದಿನಗಳ ಪೂರೈಕೆ ({days} ದಿನ × {daily} L/ದಿನ = {rawM3} m³ → {size} m³ ಪ್ರಮಾಣಿತ)',
+    tankCoverageResult: 'ಪೂರೈಕೆ ವಿಧಾನ ({size} m³, {cov}% ಪೂರೈಕೆ)',
+    activeBadge: 'ಸಕ್ರಿಯ',
+    overrideActiveNote: 'ಬಳಕೆದಾರರ ತೊಟ್ಟಿ ಓವರ್‌ರೈಡ್ ({size} m³) ಪ್ರಸ್ತುತ ಸಕ್ರಿಯವಾಗಿದೆ.',
+    sumWeightsTitle: 'ತೀವ್ರತೆ ಸ್ಕೋರ್ ತೂಕಗಳು (100% ಕ್ಕೆ ಸ್ವಯಂ-ಸಾಮಾನ್ಯೀಕರಿಸಲಾಗಿದೆ)',
+    sumWDeficit: 'ಮಳೆ ಕೊರತೆ',
+    sumWDry: 'ದೀರ್ಘ ಒಣ ಅವಧಿ',
+    sumWSpi: 'SPI',
+    sumWRainDays: 'ಮಳೆ ದಿನಗಳು',
+    sumNormDisplay: 'ಸಾಮಾನ್ಯೀಕೃತ: {d}% / {dr}% / {s}% / {r}%',
+    spiCatNearNormal: 'ಸಾಮಾನ್ಯ ಅಥವಾ ಹೆಚ್ಚು ತೇವ',
+    spiCatModerate: 'ಮಧ್ಯಮ',
+    spiCatSevere: 'ತೀವ್ರ',
+    spiCatExtreme: 'ಅತಿ ತೀವ್ರ',
+    sumFreqTitle: '20-ವರ್ಷದ ಆವರ್ತನ ವಿತರಣೆ (ತೀವ್ರತೆ ವರ್ಗ ಮತ್ತು SPI ವರ್ಗ)',
+    sumFreqSeverityCol: 'ತೀವ್ರತೆ ವರ್ಗ',
+    sumFreqSpiCol: 'SPI ವರ್ಗ (ಮಿತಿಗಳು: ≤-1.0 ಮಧ್ಯಮ, ≤-1.5 ತೀವ್ರ, ≤-2.0 ಅತಿ ತೀವ್ರ)',
+    sumFreqCountCol: 'ವರ್ಷಗಳು',
+    sumFreqPctCol: '%',
+    sumFreqNote: 'ತೂಕ ಅಥವಾ ಮಿತಿಗಳಲ್ಲಿನ ಸಣ್ಣ ಬದಲಾವಣೆಗಳೊಂದಿಗೆ ವರ್ಗೀಕರಣವು ಬದಲಾಗಬಹುದು.',
+    sumYearlySpiTitle: '20-ವರ್ಷದ ಬೇಸಿಗೆ SPI ಮತ್ತು ಒತ್ತಡ ವಿವರ',
+    thYear: 'ವರ್ಷ',
+    thSummerRain: 'ಮಾ–ಮೇ ಮಳೆ',
+    thDrySpell: 'ಗರಿಷ್ಠ ಒಣ ಅವಧಿ',
+    thSpiCat: 'SPI ಮತ್ತು ವರ್ಗ',
+    thStressScore: 'ಒತ್ತಡ ಸ್ಕೋರ್',
+    sensBtn: '🔬 ಸೂಕ್ಷ್ಮತೆ / ಅನಿಶ್ಚಿತತೆ ವಿಶ್ಲೇಷಣೆ (ಹರಿವು, ದಕ್ಷತೆ, ಬೇಡಿಕೆ)',
+    sensDesc: 'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಇನ್‌ಪುಟ್‌ಗಳ ಸುತ್ತ ಹರಿವು ಗುಣಾಂಕ (−0.05, 0, +0.05), ವ್ಯವಸ್ಥೆಯ ದಕ್ಷತೆ (0.75, 0.85, 0.90), ಮತ್ತು ಬೇಡಿಕೆ (−20%, 0, +20%) ಬದಲಾಯಿಸಿ.',
+    sensRangeTitle: 'ಫಲಿತಾಂಶ ವ್ಯಾಪ್ತಿಗಳು (ಕನಿಷ್ಠ – ಗರಿಷ್ಠ)',
+    sensFeasRange: 'ಸಾಧ್ಯತೆ ಸ್ಕೋರ್: {min} – {max}',
+    sensCovRange: 'ಬೇಡಿಕೆ ಪೂರೈಕೆ: {min}% – {max}%',
+    sensTankRange: 'ಶಿಫಾರಸು ಮಾಡಿದ ತೊಟ್ಟಿ: {min} – {max} m³',
+    sensBaseCase: 'ಮೂಲ ಪ್ರಕರಣ',
+    thScenario: 'ಸನ್ನಿವೇಶ (ಹರಿವು / ದಕ್ಷತೆ / ಬೇಡಿಕೆ)',
+    thFeasScore: 'ಸಾಧ್ಯತೆ',
+    thRecTank: 'ಶಿಫಾರಸು ತೊಟ್ಟಿ'
   },
 
   // NEEDS NATIVE REVIEW
@@ -1482,15 +1729,35 @@ const I18N = {
     city_Jaipur: 'जयपुर',
     city_Ahmedabad: 'अहमदाबाद',
     city_Pune: 'पुणे',
+    // NEEDS NATIVE REVIEW
+    city_Kochi: 'कोच्चि',
+    city_Lucknow: 'लखनऊ',
+    city_Bhopal: 'भोपाल',
+    city_Chandigarh: 'चंडीगढ़',
+    city_Guwahati: 'गुवाहाटी',
     city_Custom: 'अन्य स्थान (अक्षांश/देशांतर)',
     labelLat: 'अक्षांश (°N)',
     labelLon: 'देशांतर (°E)',
     labelRoofArea: 'छत का क्षेत्रफल (m²)',
     labelRoofType: 'छत का प्रकार',
-    roof_RCC: 'RCC पक्की छत (0.90)',
-    roof_Mangalore: 'खपरैल / मंगलोर टाइल (0.80)',
-    roof_Metal: 'टिन / धातु की चादर (0.85)',
+    // NEEDS NATIVE REVIEW
+    roof_RCC: 'RCC / कंक्रीट समतल छत (0.85)',
+    roof_Mangalore: 'खपरैल / मंगलोर टाइल (0.75)',
+    roof_Metal: 'GI / धातु की चादर (0.90)',
     roof_Thatch: 'फूस / छप्पर (0.60)',
+    labelRunoffCoeff: 'बहाव गुणांक (C)',
+    hintRangeRCC: 'सीमा: 0.80–0.85 (डिफ़ॉल्ट 0.85)',
+    hintRangeMetal: 'सीमा: 0.90–0.95 (डिफ़ॉल्ट 0.90)',
+    hintRangeMangalore: 'सीमा: 0.75–0.80 (डिफ़ॉल्ट 0.75)',
+    hintRangeThatch: 'डिफ़ॉल्ट: 0.60',
+    labelSystemEff: 'कुल प्रणाली दक्षता (0.50–1.00)',
+    hintSystemEff: 'इसमें फ़िल्टर और छोटे नुकसान शामिल हैं। फ़र्स्ट-फ़्लश नीचे अलग से सेट किया गया है।',
+    labelFirstFlush: 'फ़र्स्ट-फ़्लश डायवर्जन (प्रति वर्षा दिवस mm)',
+    hintFirstFlush: '0–5 mm अनुमत। जल प्राप्ति और टंकी संतुलन से पहले हर बारिश वाले दिन घटाया जाता है।',
+    labelSizingMethod: 'स्वतः टंकी आकार विधि',
+    sizingCoverage: 'कवरेज विधि (असीमित का ≥90%)',
+    sizingDrySpell: 'शुष्क अवधि आपूर्ति दिन',
+    labelDrySpellDays: 'शुष्क अवधि आपूर्ति दिन (N)',
     labelSoilType: 'मिट्टी का प्रकार',
     soil_Sandy: 'रेतीली मिट्टी',
     soil_Loamy: 'दोमट मिट्टी',
@@ -1530,11 +1797,12 @@ const I18N = {
     feasSubTitle: 'मुख्य 5 कारकों के अंक',
     pts: 'अंक',
     yieldFormulaTitle: '📐 जल प्राप्ति सूत्र (रन-ऑफ विधि)',
-    yieldFormulaDefs: '<b>Q</b> = प्राप्त पानी (L) &nbsp;|&nbsp; <b>R</b> = वर्षा (mm) &nbsp;|&nbsp; <b>A</b> = छत क्षेत्रफल (m²) &nbsp;|&nbsp; <b>C</b> = बहाव गुणांक &nbsp;|&nbsp; <b>0.85</b> = प्रणाली दक्षता (शुरुआती सफाई + पाइप नुकसान)',
-    yieldThisRun: '<b>इस गणना में:</b> R = {rain} mm/वर्ष &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; वार्षिक पानी = <b>{rain} × {area} × {coeff} × 0.85 = {yield} L</b>',
+    // NEEDS NATIVE REVIEW
+    yieldFormulaDefs: '<b>Q</b> = प्राप्त पानी (L) &nbsp;|&nbsp; <b>R<sub>eff</sub></b> = {ff} mm फ़र्स्ट-फ़्लश के बाद प्रभावी वर्षा &nbsp;|&nbsp; <b>A</b> = छत क्षेत्रफल (m²) &nbsp;|&nbsp; <b>C</b> = बहाव गुणांक &nbsp;|&nbsp; <b>{eff}</b> = प्रणाली दक्षता',
+    yieldThisRun: '<b>इस गणना में:</b> R<sub>raw</sub> = {rawRain} mm/वर्ष (R<sub>eff</sub> = {rain} mm/वर्ष) &nbsp;|&nbsp; A = {area} m² &nbsp;|&nbsp; C = {coeff} ({roof}) &nbsp;|&nbsp; η = {eff} &nbsp;|&nbsp; वार्षिक पानी = <b>{yield} L</b>',
     yieldDailyBtn: '🌧️ एक दिन की बारिश से मिलने वाला पानी जांचें',
     yieldDailyLabel: 'दैनिक वर्षा (mm)',
-    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">{rain} mm बारिश से प्राप्त ({area} m² × C {coeff} × 0.85)</span>',
+    yieldDailyResult: '<span style="font-size:0.9rem;font-weight:700;color:var(--gold)">{yield} L</span> <span style="font-size:0.78rem;color:var(--muted)">{rain} mm बारिश से (प्रभावी {effRain} mm × {area} m² × C {coeff} × {eff})</span>',
     statPotYield: 'वार्षिक संभावित जल प्राप्ति (kL)',
     statActuallyUsed: 'टंकी से वास्तव में उपयोग (kL/वर्ष औसत)',
     statOverflow: 'रीचार्ज गड्ढे में गया अतिरिक्त पानी (kL/वर्ष)',
@@ -1561,14 +1829,16 @@ const I18N = {
     rcNote_Mangalore: 'शुरुआती बारिश का ~10–15% हिस्सा मिट्टी सोख लेती है',
     rcName_Thatch: 'फूस / जैविक छप्पर',
     rcNote_Thatch: 'अधिक पानी सोखता है और कचरा मिलता है; सबसे कम उपयुक्त',
-    rcFootnote: '✓ = आपकी चुनी हुई छत &nbsp;|&nbsp; 0.85 गुणांक में शुरुआती बारिश (~2 mm) और पाइप के नुकसान शामिल हैं। IS 15797 (BIS) 0.75–0.95 की सलाह देता है।',
+    // NEEDS NATIVE REVIEW
+    rcFootnote: '✓ = आपकी चुनी हुई छत &nbsp;|&nbsp; प्रणाली दक्षता ({eff}) में फ़िल्टर और छोटे नुकसान शामिल हैं; फ़र्स्ट-फ़्लश ({ff} mm/दिन) अलग से घटाया जाता है।',
     tankTitle: 'भंडारण टंकी (टैंक)',
     tankSizeLabel: 'टंकी का आकार ({mode})',
     modeAuto: 'स्वतः चुना गया',
     modeUser: 'उपयोगकर्ता द्वारा',
     tankCostLabel: 'टंकी की लागत',
     pitTitle: 'रीचार्ज गड्ढा माप (25 mm बारिश के अनुसार)',
-    pitFormula: 'गड्ढे का आयतन = 25 mm × {area} m² × {coeff} × 0.85 ÷ 1000 = <b>{vol} m³</b>',
+    pitFormula: 'गड्ढे का आयतन = 25 mm × {area} m² × {coeff} × {eff} ÷ 1000 = <b>{vol} m³</b>',
+    pitRuleNote: 'सामान्य भारतीय नियम (CGWB / व्यावहारिक गाइड)। स्थानीय उपनियम भिन्न हो सकते हैं।',
     pitVolLabel: 'गड्ढे का आयतन (25 mm बारिश)',
     pitDimLabel: 'व्यास × गहराई',
     pitDrainLabel: 'पानी सोखने का समय',
@@ -1746,7 +2016,67 @@ const I18N = {
     country_Spain: 'स्पेन',
     'country_United Arab Emirates': 'संयुक्त अरब अमीरात',
     editInputs: 'विवरण बदलें',
-    summaryBarText: '{city} · {area} m² छत · {persons} लोग'
+    summaryBarText: '{city} · {area} m² छत · {persons} लोग',
+    // NEEDS NATIVE REVIEW
+    permDisclaimer: 'यह NASA POWER उपग्रह/मॉडल डेटा (2006-2025) का उपयोग करने वाला वर्षा-आधारित जल-तनाव अनुमान है। यह कोई सत्यापित प्रभाव पूर्वानुमान नहीं है और वास्तविक घरेलू जल संकट के विरुद्ध इसका परीक्षण नहीं किया गया है।',
+    tabDataLine: 'डेटा: NASA POWER PRECTOTCORR ({lat}, {lon}) | अवधि: {start}-{end} | नोट: उपग्रह/मॉडल अनुमान, वर्षा-मापी नहीं।',
+    valSourcesTitle: 'डेटा स्रोत और सीमाएं',
+    valSrcNasa: 'NASA POWER PRECTOTCORR (दैनिक वर्षा, {start}–{end}): अंतिम लोड {time}',
+    valSrcMeteo7: 'Open-Meteo (7-दिन वर्षा पूर्वानुमान): अंतिम लोड {time}',
+    valSrcMeteoTemp: 'Open-Meteo (गर्मी हीट-मैप तापमान): अंतिम लोड {time}',
+    valSrcNotLoaded: 'अभी तक लोड नहीं हुआ (लोड करने के लिए गर्मी टैब खोलें)',
+    valLimGauge: 'NASA POWER बनाम IMD वर्षा-मापी: NASA POWER एक मोटे ग्रिड पर उपग्रह/मॉडल अनुमान है और भारी व स्थानीय बारिश के लिए वर्षा-मापी रीडिंग से भिन्न हो सकता है।',
+    valLimSeverity: 'गर्मी गंभीरता श्रेणियां असत्यापित हैं।',
+    valLimCosts: 'लागत दरें अनुमान हैं और संपादन योग्य हैं।',
+    valLimScope: 'जल गुणवत्ता उपचार और संरचनात्मक डिज़ाइन दायरे से बाहर हैं।',
+    valStandardsTitle: 'मानक संदर्भ',
+    valStd1: 'IS 15797:2008 (छत वर्षा जल संचयन — दिशानिर्देश)',
+    valStd2: 'भूजल के कृत्रिम पुनर्भरण पर CGWB मैनुअल',
+    valStdNote: 'वर्तमान संस्करण और अपने स्थानीय उपनियमों की जांच करें।',
+    imdCompareTitle: 'NASA POWER 20-वर्षीय औसत बनाम अनुमानित IMD वार्षिक सामान्य वर्षा',
+    imdApproxLabel: 'अनुमानित, IMD से सत्यापित करें',
+    imdDiffLabel: 'अंतर: {diff}%',
+    imdCustomNa: 'कस्टम निर्देशांक — कोई पूर्व-निर्धारित IMD सामान्य उपलब्ध नहीं।',
+    tankRuleText: 'स्वतः टंकी आकार = सबसे छोटा मानक आकार जो असीमित भंडारण के साथ प्राप्त अधिकतम मांग कवरेज का ≥ 90% प्राप्त करता है।',
+    tankUnlimitedCov: 'असीमित-भंडारण कवरेज',
+    tankAutoCov: 'स्वतः टंकी ({size} m³) कवरेज',
+    tankMethodSwitchLabel: 'आकार विधि:',
+    tankDrySpellResult: 'शुष्क अवधि आपूर्ति ({days} दिन × {daily} L/दिन = {rawM3} m³ → {size} m³ मानक)',
+    tankCoverageResult: 'कवरेज विधि ({size} m³, {cov}% कवरेज)',
+    activeBadge: 'सक्रिय',
+    overrideActiveNote: 'उपयोगकर्ता टंकी ओवरराइड ({size} m³) वर्तमान में सक्रिय है।',
+    sumWeightsTitle: 'गंभीरता स्कोर भार (100% पर स्वतः सामान्यीकृत)',
+    sumWDeficit: 'वर्षा की कमी',
+    sumWDry: 'सबसे लंबी शुष्क अवधि',
+    sumWSpi: 'SPI',
+    sumWRainDays: 'वर्षा के दिन',
+    sumNormDisplay: 'सामान्यीकृत: {d}% / {dr}% / {s}% / {r}%',
+    spiCatNearNormal: 'सामान्य के निकट या अधिक गीला',
+    spiCatModerate: 'मध्यम',
+    spiCatSevere: 'गंभीर',
+    spiCatExtreme: 'अत्यधिक गंभीर',
+    sumFreqTitle: '20-वर्षीय आवृत्ति वितरण (गंभीरता वर्ग और SPI श्रेणी)',
+    sumFreqSeverityCol: 'गंभीरता वर्ग',
+    sumFreqSpiCol: 'SPI श्रेणी (सीमाएं: ≤-1.0 मध्यम, ≤-1.5 गंभीर, ≤-2.0 अत्यधिक)',
+    sumFreqCountCol: 'वर्ष',
+    sumFreqPctCol: '%',
+    sumFreqNote: 'भार या सीमा में छोटे समायोजन से वर्गीकरण बदल सकता है।',
+    sumYearlySpiTitle: '20-वर्षीय गर्मी SPI और तनाव विवरण',
+    thYear: 'वर्ष',
+    thSummerRain: 'मार्च–मई वर्षा',
+    thDrySpell: 'अधिकतम शुष्क अवधि',
+    thSpiCat: 'SPI और श्रेणी',
+    thStressScore: 'तनाव स्कोर',
+    sensBtn: '🔬 संवेदनशीलता / अनिश्चितता विश्लेषण (बहाव, दक्षता, मांग)',
+    sensDesc: 'अपने वर्तमान इनपुट के आसपास बहाव गुणांक (−0.05, 0, +0.05), प्रणाली दक्षता (0.75, 0.85, 0.90), और मांग (−20%, 0, +20%) बदलें।',
+    sensRangeTitle: 'परिणाम सीमाएं (न्यूनतम – अधिकतम)',
+    sensFeasRange: 'उपयुक्तता स्कोर: {min} – {max}',
+    sensCovRange: 'मांग कवरेज: {min}% – {max}%',
+    sensTankRange: 'अनुशंसित टंकी: {min} – {max} m³',
+    sensBaseCase: 'आधार स्थिति',
+    thScenario: 'परिदृश्य (बहाव / दक्षता / मांग)',
+    thFeasScore: 'उपयुक्तता',
+    thRecTank: 'अनुशंसित टंकी'
   }
 };
 
@@ -1834,15 +2164,39 @@ function setLanguage(lang) {
 // CITY COORDINATE PRESETS (India)
 // =====================================================================
 const CITY_COORDS = {
-  Mumbai:    { lat:19.076, lon:72.878 },
-  Chennai:   { lat:13.083, lon:80.271 },
-  Delhi:     { lat:28.614, lon:77.209 },
-  Bengaluru: { lat:12.972, lon:77.595 },
-  Hyderabad: { lat:17.385, lon:78.487 },
-  Kolkata:   { lat:22.573, lon:88.364 },
-  Jaipur:    { lat:26.912, lon:75.787 },
-  Ahmedabad: { lat:23.023, lon:72.571 },
-  Pune:      { lat:18.520, lon:73.857 }
+  Mumbai:     { lat:19.076, lon:72.878 },
+  Chennai:    { lat:13.083, lon:80.271 },
+  Delhi:      { lat:28.614, lon:77.209 },
+  Bengaluru:  { lat:12.972, lon:77.595 },
+  Hyderabad:  { lat:17.385, lon:78.487 },
+  Kolkata:    { lat:22.573, lon:88.364 },
+  Jaipur:     { lat:26.912, lon:75.787 },
+  Ahmedabad:  { lat:23.023, lon:72.571 },
+  Pune:       { lat:18.520, lon:73.857 },
+  Kochi:      { lat: 9.931, lon:76.267 },
+  Lucknow:    { lat:26.847, lon:80.946 },
+  Bhopal:     { lat:23.259, lon:77.413 },
+  Chandigarh: { lat:30.733, lon:76.779 },
+  Guwahati:   { lat:26.144, lon:91.736 }
+};
+
+// Approximate IMD long-term annual rainfall normals (mm/yr) — approximate, verify against IMD.
+// Edit values in this single object to update city comparison normals.
+const IMD_ANNUAL_NORMALS_MM = {
+  Mumbai:     2422,
+  Chennai:    1400,
+  Delhi:       774,
+  Bengaluru:   970,
+  Hyderabad:   812,
+  Kolkata:    1582,
+  Jaipur:      650,
+  Ahmedabad:   803,
+  Pune:        722,
+  Kochi:      3015,
+  Lucknow:     970,
+  Bhopal:     1146,
+  Chandigarh: 1060,
+  Guwahati:   1722
 };
 
 // Editable cost unit rates & optional fallback weather API key
@@ -1852,8 +2206,79 @@ let _apiKey = '';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
 
-// Roof runoff coefficients
-const RUNOFF = { RCC:0.90, Mangalore:0.80, Metal:0.85, Thatch:0.60 };
+// Roof runoff coefficients (defaults and recommended ranges)
+const RUNOFF = { RCC:0.85, Metal:0.90, Mangalore:0.75, Thatch:0.60 };
+const RUNOFF_RANGES = {
+  RCC:       { min:0.80, max:0.85, label:'0.80–0.85' },
+  Metal:     { min:0.90, max:0.95, label:'0.90–0.95' },
+  Mangalore: { min:0.75, max:0.80, label:'0.75–0.80' },
+  Thatch:    { min:0.60, max:0.60, label:'0.60' }
+};
+
+// Summer severity score weights (default 30/25/25/20, auto-normalised to 100%)
+const _summerWeights = { deficit: 30, drySpell: 25, spi: 25, rainDays: 20 };
+function getNormalizedWeights() {
+  const d = Math.max(0, Number(_summerWeights.deficit) || 0);
+  const dr = Math.max(0, Number(_summerWeights.drySpell) || 0);
+  const s = Math.max(0, Number(_summerWeights.spi) || 0);
+  const r = Math.max(0, Number(_summerWeights.rainDays) || 0);
+  const sum = d + dr + s + r;
+  if (sum <= 0) return { deficit: 0.30, drySpell: 0.25, spi: 0.25, rainDays: 0.20 };
+  return { deficit: d / sum, drySpell: dr / sum, spi: s / sum, rainDays: r / sum };
+}
+
+function onRoofTypeChange() {
+  const roofType = document.getElementById('roofType')?.value || 'RCC';
+  const def = RUNOFF[roofType] ?? 0.85;
+  const coeffEl = document.getElementById('runoffCoeffInput');
+  if (coeffEl) coeffEl.value = def.toFixed(2);
+  const hintEl = document.getElementById('runoffRangeHint');
+  if (hintEl) {
+    const key = `hintRange${roofType}`;
+    hintEl.setAttribute('data-i18n', key);
+    hintEl.textContent = t(key);
+  }
+  onAssumptionInput();
+}
+
+function onAssumptionInput() {
+  if (!_lastRenderData) return;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => calculate(false), 200);
+}
+
+function onSizingMethodChange(val) {
+  const sel = document.getElementById('sizingMethodSelect');
+  if (sel && sel.value !== val) sel.value = val;
+  const tabSel = document.getElementById('tankMethodSwitch');
+  if (tabSel && tabSel.value !== val) tabSel.value = val;
+  if (_lastRenderData) calculate(false);
+}
+
+function onDrySpellDaysChange(val) {
+  const inp = document.getElementById('drySpellDaysInput');
+  if (inp && inp.value !== String(val)) inp.value = val;
+  const tabInp = document.getElementById('tankDryDaysInline');
+  if (tabInp && tabInp.value !== String(val)) tabInp.value = val;
+  if (_lastRenderData) {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => calculate(false), 200);
+  }
+}
+
+function getAssumptions() {
+  const roofType = document.getElementById('roofType')?.value || 'RCC';
+  const rawC = parseFloat(document.getElementById('runoffCoeffInput')?.value);
+  const runoffCoeff = Number.isFinite(rawC) ? Math.min(1.0, Math.max(0.10, rawC)) : (RUNOFF[roofType] ?? 0.85);
+  const rawEff = parseFloat(document.getElementById('systemEffInput')?.value);
+  const systemEff = Number.isFinite(rawEff) ? Math.min(1.00, Math.max(0.50, rawEff)) : 0.85;
+  const rawFf = parseFloat(document.getElementById('firstFlushInput')?.value);
+  const firstFlushMm = Number.isFinite(rawFf) ? Math.min(5.0, Math.max(0, rawFf)) : 1.0;
+  const sizingMethod = document.getElementById('sizingMethodSelect')?.value || 'coverage';
+  const rawDays = parseInt(document.getElementById('drySpellDaysInput')?.value, 10);
+  const drySpellDays = Number.isFinite(rawDays) && rawDays >= 1 ? Math.min(365, rawDays) : 30;
+  return { roofType, runoffCoeff, systemEff, firstFlushMm, sizingMethod, drySpellDays };
+}
 
 // Soil infiltration rates mm/hr
 const INFIL = { Sandy:20, Loamy:10, Clay:2, Rock:0.5 };
@@ -2105,14 +2530,15 @@ const SUMMER = new Set([2, 3, 4]); // Mar, Apr, May
 //                  3. subtract demand (persons × L, +20% in Mar-May)
 // Reports per-year and per-month statistics.
 // =====================================================================
-function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tankSizeM3) {
+function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tankSizeM3, systemEff = 0.85, firstFlushMm = 0) {
   const { dailyRain, dailyMonth, dailyYearIdx, yearCount } = rainSeries;
   const N     = dailyRain.length;
   const YEARS = yearCount;
-  const capL  = tankSizeM3 * 1000;
+  const isUnlimited = !Number.isFinite(tankSizeM3);
+  const capL  = isUnlimited ? Infinity : tankSizeM3 * 1000;
 
   const tankLevel = new Float64Array(N + 1);
-  tankLevel[0]    = capL * 0.5; // start half-full
+  tankLevel[0]    = isUnlimited ? 0 : capL * 0.5; // start half-full (0 for unlimited)
 
   let totalHarvest   = 0;
   let totalDemand    = 0;
@@ -2134,13 +2560,15 @@ function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tan
     const mon = dailyMonth[i];
     const isSummer = SUMMER.has(mon);
 
-    // 1. INFLOW
-    const potentialL = dailyRain[i] * roofArea * runoffCoeff * 0.85;
+    // 1. INFLOW (with first-flush diversion on every rain day)
+    const rawR = dailyRain[i];
+    const effR = rawR > 0 ? Math.max(0, rawR - firstFlushMm) : 0;
+    const potentialL = effR * roofArea * runoffCoeff * systemEff;
     const afterAdd   = tankLevel[i] + potentialL;
 
     // 2. OVERFLOW
-    const overflow   = Math.max(0, afterAdd - capL);
-    const afterCap   = Math.min(afterAdd, capL);
+    const overflow   = isUnlimited ? 0 : Math.max(0, afterAdd - capL);
+    const afterCap   = isUnlimited ? afterAdd : Math.min(afterAdd, capL);
 
     // 3. DEMAND
     const demandL    = isSummer ? dailyDemandBase * 1.2 : dailyDemandBase;
@@ -2149,7 +2577,7 @@ function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tan
 
     tankLevel[i + 1] = afterCap - consumed;
 
-    totalHarvest   += Math.min(potentialL, capL - tankLevel[i] + consumed);
+    totalHarvest   += isUnlimited ? potentialL : Math.min(potentialL, capL - tankLevel[i] + consumed);
     totalDemand    += demandL;
     totalOverflow  += overflow;
     totalShortfall += shortfall;
@@ -2161,7 +2589,7 @@ function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tan
     yearSupply[yr]     += consumed;
     yearDemand[yr]     += demandL;
 
-    if (tankLevel[i + 1] >= capL * 0.98) {
+    if (!isUnlimited && tankLevel[i + 1] >= capL * 0.98) {
       fullDays++;
       maxFullStreak = Math.max(maxFullStreak, fullDays);
     } else {
@@ -2203,15 +2631,23 @@ function simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, tan
 // =====================================================================
 // AUTO-SIZE TANK — sweep standard Indian tank sizes
 // =====================================================================
-function autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandBase) {
+function autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandBase, systemEff = 0.85, firstFlushMm = 0) {
   const results = STD_TANKS.map(sz => {
-    const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, sz);
+    const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, sz, systemEff, firstFlushMm);
     return { size: sz, coverage: sim.avgCoverage };
   });
-  const bestCov = Math.max(...results.map(r => r.coverage));
-  const threshold = bestCov * 0.90;
+  const unlimitedSim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandBase, Infinity, systemEff, firstFlushMm);
+  const unlimitedCov = unlimitedSim.avgCoverage;
+  const bestCov = Math.max(unlimitedCov, ...results.map(r => r.coverage));
+  const threshold = unlimitedCov * 0.90;
   const pick = results.find(r => r.coverage >= threshold) || results[results.length - 1];
-  return { size: pick.size, coverage: pick.coverage, table: results, bestCov };
+  return { size: pick.size, coverage: pick.coverage, table: results, bestCov, unlimitedCov };
+}
+
+function calcDrySpellTank(dailyDemandBase, drySpellDays) {
+  const rawM3 = (dailyDemandBase * drySpellDays) / 1000;
+  const stdSize = STD_TANKS.find(s => s >= rawM3) || STD_TANKS[STD_TANKS.length - 1];
+  return { rawM3, size: stdSize, days: drySpellDays };
 }
 
 // =====================================================================
@@ -2416,8 +2852,30 @@ function renderFeasibility(scores, total, insights) {
 //         rain override, or null to use climatology mean), roofArea,
 //         runoffCoeff, roofType, cityData
 // =====================================================================
-function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, runoffCoeff, roofType, monthlyRain) {
+function buildImdComparisonHtml(city, nasaAnnualRain) {
+  const imdVal = IMD_ANNUAL_NORMALS_MM[city];
+  if (!imdVal) {
+    return `<div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:0.8rem;color:var(--muted)">
+      <b style="color:var(--gold)">${escapeHtml(t('imdCompareTitle'))}:</b> ${escapeHtml(t('imdCustomNa'))}
+    </div>`;
+  }
+  const diffPct = ((nasaAnnualRain - imdVal) / imdVal) * 100;
+  const diffStr = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}`;
+  const cityLabel = escapeHtml(t(`city_${city}`));
+  return `<div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:0.82rem">
+    <div style="font-weight:700;color:var(--gold);margin-bottom:4px">${escapeHtml(t('imdCompareTitle'))} (${cityLabel})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+      <span>NASA POWER (20-yr mean): <b>${nasaAnnualRain.toFixed(0)} mm/yr</b></span>
+      <span>IMD Normal (<i>${escapeHtml(t('imdApproxLabel'))}</i>): <b>${imdVal} mm/yr</b></span>
+      <span style="color:${Math.abs(diffPct) > 15 ? 'var(--warning)' : 'var(--good)'};font-weight:700">${escapeHtml(t('imdDiffLabel', { diff: diffStr }))}</span>
+    </div>
+  </div>`;
+}
+
+function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, runoffCoeff, roofType, monthlyRain, opts = {}) {
+  const { systemEff = 0.85, firstFlushMm = 0, effAnnualRain = null, city = 'Custom' } = opts;
   const annualRain = monthlyRain.reduce((a,b)=>a+b,0);
+  const effRainTotal = effAnnualRain !== null ? effAnnualRain : annualRain;
   const potCov = Math.min(100, (annualYieldL / annualDemand) * 100);
   const usedCov = Math.min(100, (usedL / annualDemand) * 100);
   const lostToFull = Math.max(0, annualYieldL - usedL); // spilled/overflow
@@ -2427,15 +2885,16 @@ function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, 
   <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:0.85rem;line-height:1.9">
     <div style="font-weight:700;color:var(--gold);margin-bottom:4px">${escapeHtml(t('yieldFormulaTitle'))}</div>
     <div style="font-family:monospace;font-size:0.95rem;color:var(--text)">
-      Q &nbsp;=&nbsp; R &nbsp;×&nbsp; A &nbsp;×&nbsp; C &nbsp;×&nbsp; 0.85
+      Q &nbsp;=&nbsp; R<sub>eff</sub> &nbsp;×&nbsp; A &nbsp;×&nbsp; C &nbsp;×&nbsp; ${systemEff.toFixed(2)}
     </div>
     <div style="color:var(--muted);font-size:0.78rem;margin-top:6px">
-      ${t('yieldFormulaDefs')}
+      ${t('yieldFormulaDefs', { ff: firstFlushMm, eff: systemEff.toFixed(2) })}
     </div>
     <div style="color:var(--muted);font-size:0.78rem;margin-top:4px">
-      ${t('yieldThisRun', { rain: annualRain.toFixed(1), area: roofArea, coeff: runoffCoeff, roof: escapeHtml(getRoofLabel(roofType)), yield: annualYieldL.toFixed(0) })}
+      ${t('yieldThisRun', { rawRain: annualRain.toFixed(1), rain: effRainTotal.toFixed(1), ff: firstFlushMm, area: roofArea, coeff: runoffCoeff.toFixed(2), eff: systemEff.toFixed(2), roof: escapeHtml(getRoofLabel(roofType)), yield: annualYieldL.toFixed(0) })}
     </div>
   </div>`;
+  const imdBox = buildImdComparisonHtml(city, annualRain);
 
   // ── Custom daily rain quick-calc ─────────────────────────────────────
   const dailyCalcBox = `
@@ -2549,15 +3008,16 @@ function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, 
 
   // ── Runoff-coefficient reference table ───────────────────────────────
   const roofRows = [
-    { name: t('rcName_RCC'),       coeff:0.90, notes: t('rcNote_RCC') },
-    { name: t('rcName_Metal'),     coeff:0.85, notes: t('rcNote_Metal') },
-    { name: t('rcName_Mangalore'), coeff:0.80, notes: t('rcNote_Mangalore') },
-    { name: t('rcName_Thatch'),    coeff:0.60, notes: t('rcNote_Thatch') },
+    { key:'RCC',       name: t('rcName_RCC'),       coeff:RUNOFF.RCC,       range:RUNOFF_RANGES.RCC.label,       notes: t('rcNote_RCC') },
+    { key:'Metal',     name: t('rcName_Metal'),     coeff:RUNOFF.Metal,     range:RUNOFF_RANGES.Metal.label,     notes: t('rcNote_Metal') },
+    { key:'Mangalore', name: t('rcName_Mangalore'), coeff:RUNOFF.Mangalore, range:RUNOFF_RANGES.Mangalore.label, notes: t('rcNote_Mangalore') },
+    { key:'Thatch',    name: t('rcName_Thatch'),    coeff:RUNOFF.Thatch,    range:RUNOFF_RANGES.Thatch.label,    notes: t('rcNote_Thatch') },
   ].map(r => {
-    const isSelected = r.coeff === runoffCoeff;
+    const isSelected = r.key === roofType;
+    const shownCoeff = isSelected ? runoffCoeff : r.coeff;
     return `<tr style="${isSelected?'background:var(--panel-2);font-weight:700':''}">
       <td>${isSelected?'<b>'+escapeHtml(r.name)+'</b> ✓':escapeHtml(r.name)}</td>
-      <td style="text-align:center;font-weight:700;color:var(--gold)">${r.coeff.toFixed(2)}</td>
+      <td style="text-align:center;font-weight:700;color:var(--gold)">${shownCoeff.toFixed(2)} <span style="font-size:0.72rem;font-weight:400;color:var(--muted)">(${r.range})</span></td>
       <td style="font-size:0.78rem;color:var(--muted)">${escapeHtml(r.notes)}</td>
     </tr>`;
   }).join('');
@@ -2574,26 +3034,74 @@ function renderYield(annualYieldL, monthlyYield, annualDemand, usedL, roofArea, 
   </table>
   </div>
   <p style="font-size:0.75rem;color:var(--muted);margin-top:6px">
-    ${t('rcFootnote')}
+    ${t('rcFootnote', { eff: systemEff.toFixed(2), ff: firstFlushMm })}
   </p>`;
 
-  return formulaBox + dailyCalcBox + statsBox + coverageBox + tableBox + roofTableBox;
+  return formulaBox + imdBox + dailyCalcBox + statsBox + coverageBox + tableBox + roofTableBox;
 }
 
-function renderTank(tankSize, autoSized, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType, roofArea, runoffCoeff) {
+function renderTank(tankSize, autoSized, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType, roofArea, runoffCoeff, opts = {}) {
+  const {
+    systemEff = 0.85,
+    autoSizeResult = null,
+    drySpellResult = null,
+    sizingMethod = 'coverage',
+    drySpellDays = 30,
+    dailyDemandL = 200
+  } = opts;
   const infRate = INFIL[soilType];
   const soilLabel = escapeHtml(getSoilLabel(soilType));
   const drainAlert = drainHrs > 48
     ? `<div class="alert alert-warn">${t('drainSlowAlert', { hrs: drainHrs.toFixed(1), soil: soilLabel })}</div>`
     : `<div class="alert alert-ok">${t('drainOkAlert', { hrs: drainHrs.toFixed(1), soil: soilLabel, rate: infRate })}</div>`;
+
+  const autoCovPct = autoSizeResult ? (autoSizeResult.coverage * 100).toFixed(1) : '—';
+  const unlimCovPct = autoSizeResult ? (autoSizeResult.unlimitedCov * 100).toFixed(1) : '—';
+  const covActive = autoSized && sizingMethod === 'coverage';
+  const dryActive = autoSized && sizingMethod === 'dryspell';
+  const activeBadgeHtml = `<span class="active-pill">${escapeHtml(t('activeBadge'))}</span>`;
+
+  const clarityBox = `
+  <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px">
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px">${escapeHtml(t('tankRuleText'))}</p>
+    ${!autoSized ? `<div class="alert alert-warn" style="margin-bottom:10px">${escapeHtml(t('overrideActiveNote', { size: tankSize.toFixed(1) }))}</div>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+      <label for="tankMethodSwitch" style="margin:0;font-size:0.8rem">${escapeHtml(t('tankMethodSwitchLabel'))}</label>
+      <select id="tankMethodSwitch" onchange="onSizingMethodChange(this.value)" style="width:auto;min-width:210px;padding:5px 8px">
+        <option value="coverage" ${sizingMethod === 'coverage' ? 'selected' : ''}>${escapeHtml(t('sizingCoverage'))}</option>
+        <option value="dryspell" ${sizingMethod === 'dryspell' ? 'selected' : ''}>${escapeHtml(t('sizingDrySpell'))}</option>
+      </select>
+      <label for="tankDryDaysInline" style="margin:0;font-size:0.8rem">${escapeHtml(t('labelDrySpellDays'))}:</label>
+      <input type="number" id="tankDryDaysInline" value="${drySpellDays}" min="1" max="365" step="1" oninput="onDrySpellDaysChange(this.value)" style="width:74px;padding:5px 8px">
+    </div>
+    <div class="stat-grid" style="margin-bottom:8px">
+      <div class="stat-card">
+        <div class="stat-val">${autoSizeResult ? autoSizeResult.size.toFixed(1) : '—'} m³ <span style="font-size:0.95rem;color:var(--good)">(${autoCovPct}%)</span></div>
+        <div class="stat-label">${escapeHtml(t('tankAutoCov', { size: autoSizeResult ? autoSizeResult.size.toFixed(1) : '—' }))}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--text)">${unlimCovPct}%</div>
+        <div class="stat-label">${escapeHtml(t('tankUnlimitedCov'))}</div>
+      </div>
+    </div>
+    <div style="font-size:0.8rem;line-height:1.7;color:var(--text)">
+      <div>• ${escapeHtml(t('tankCoverageResult', { size: autoSizeResult ? autoSizeResult.size.toFixed(1) : '—', cov: autoCovPct }))}${covActive ? activeBadgeHtml : ''}</div>
+      <div>• ${escapeHtml(t('tankDrySpellResult', { days: drySpellDays, daily: dailyDemandL.toFixed(0), rawM3: drySpellResult ? drySpellResult.rawM3.toFixed(2) : '—', size: drySpellResult ? drySpellResult.size.toFixed(1) : '—' }))}${dryActive ? activeBadgeHtml : ''}</div>
+    </div>
+  </div>`;
+
   return `<div class="section-title">${escapeHtml(t('tankTitle'))}</div>
   <div class="stat-grid">
     <div class="stat-card"><div class="stat-val">${tankSize.toFixed(1)} m³</div><div class="stat-label">${escapeHtml(t('tankSizeLabel', { mode: autoSized ? t('modeAuto') : t('modeUser') }))}</div></div>
     <div class="stat-card"><div class="stat-val" id="tankCostStat">₹${(costTank/1000).toFixed(1)}k</div><div class="stat-label">${escapeHtml(t('tankCostLabel'))}</div></div>
   </div>
+  ${clarityBox}
   <div class="section-title">${escapeHtml(t('pitTitle'))}</div>
-  <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px">
-    ${t('pitFormula', { area: roofArea, coeff: runoffCoeff, vol: rechargePitVol.toFixed(2) })}
+  <p style="font-size:0.78rem;color:var(--muted);margin-bottom:4px">
+    ${t('pitFormula', { area: roofArea, coeff: runoffCoeff.toFixed(2), eff: systemEff.toFixed(2), vol: rechargePitVol.toFixed(2) })}
+  </p>
+  <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px">
+    ${escapeHtml(t('pitRuleNote'))}
   </p>
   <div class="stat-grid">
     <div class="stat-card"><div class="stat-val">${rechargePitVol.toFixed(2)} m³</div><div class="stat-label">${escapeHtml(t('pitVolLabel'))}</div></div>
@@ -2799,12 +3307,153 @@ function renderSim(sim, tankSizeM3, autoSizeResult, dailyDemandL) {
   return statsBox + coverageBar + monthTable + shortBox + autoTable;
 }
 
+function recalcSummerWeights() {
+  if (!_lastRenderData) return;
+  const wD = parseFloat(document.getElementById('wDeficit')?.value);
+  const wDr = parseFloat(document.getElementById('wDrySpell')?.value);
+  const wS = parseFloat(document.getElementById('wSpi')?.value);
+  const wR = parseFloat(document.getElementById('wRainDays')?.value);
+  if (Number.isFinite(wD)) _summerWeights.deficit = Math.max(0, wD);
+  if (Number.isFinite(wDr)) _summerWeights.drySpell = Math.max(0, wDr);
+  if (Number.isFinite(wS)) _summerWeights.spi = Math.max(0, wS);
+  if (Number.isFinite(wR)) _summerWeights.rainDays = Math.max(0, wR);
+
+  const sd = _lastRenderData.summerData;
+  const normW = getNormalizedWeights();
+  const years = sd.years;
+  const yearScores = [];
+  const classCounts = { mild: 0, mod: 0, sev: 0, ext: 0 };
+  for (let y = 0; y < years; y++) {
+    const yScore = computeSummerScoreForYear(
+      sd.summerTotals[y], sd.drySpells[y], sd.rainDaysCounts[y],
+      sd.historicalMeanSummer, sd.stdSummer, normW
+    );
+    yearScores.push(yScore);
+    if (yScore <= 25) classCounts.mild++;
+    else if (yScore <= 50) classCounts.mod++;
+    else if (yScore <= 75) classCounts.sev++;
+    else classCounts.ext++;
+    if (sd.yearlySummerRows[y]) {
+      sd.yearlySummerRows[y].score = yScore;
+      sd.yearlySummerRows[y].cls = scoreToClass(yScore);
+    }
+  }
+  sd.classCounts = classCounts;
+  sd.stressScore = yearScores.reduce((a, b) => a + b, 0) / years;
+  _lastRenderData.backtestData = computeSummerBacktest(
+    sd.summerTotals, sd.drySpells, sd.rainDaysCounts, sd.yearLabels, yearScores
+  );
+  // Re-render Summer (preserving focus on weight input) and Validation & Feasibility
+  const activeId = document.activeElement?.id;
+  const d = _lastRenderData;
+  document.getElementById('tab6').innerHTML = renderSummer(d.summerData, d.tankSize) + buildTabDataLineHtml(d);
+  document.getElementById('tab8').innerHTML = renderValidation(d.backtestData, d.roofArea, d.roofType, d) + buildTabDataLineHtml(d);
+  renderHouseholdValidationSection();
+  setTimeout(() => initOrRefreshSummerHeatMap(), 60);
+  if (activeId && document.getElementById(activeId)) {
+    const el = document.getElementById(activeId);
+    el.focus();
+  }
+}
+
 function renderSummer(summerData, tankSize) {
+  const disclaimerHtml = `<div class="disclaimer-permanent" role="note">⚠️ ${escapeHtml(t('permDisclaimer'))}</div>`;
   const sc = summerData.stressScore;
   const rating = sc<=25?t('class_Mild')+' 🟢':sc<=50?t('class_Moderate')+' 🟡':sc<=75?t('class_Severe')+' 🔴':t('class_Extreme')+' 🔴🔴';
   const badgeClass = sc<=25?'stress-mild':sc<=50?'stress-mod':sc<=75?'stress-sev':'stress-ext';
-  const { classCounts, years } = summerData;
+  const { classCounts, spiCounts, yearlySummerRows, years } = summerData;
   const pct = n => ((n / years) * 100).toFixed(0);
+  const pct1 = n => ((n / years) * 100).toFixed(1);
+  const normW = getNormalizedWeights();
+  const weightsBox = `
+  <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px">
+    <div style="font-size:0.8rem;font-weight:700;color:var(--gold);margin-bottom:8px">${escapeHtml(t('sumWeightsTitle'))}</div>
+    <div class="weights-grid">
+      <div class="form-group" style="margin-bottom:0">
+        <label for="wDeficit" style="font-size:0.74rem">${escapeHtml(t('sumWDeficit'))}</label>
+        <input type="number" id="wDeficit" value="${_summerWeights.deficit}" min="0" max="100" step="1" onchange="recalcSummerWeights()">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="wDrySpell" style="font-size:0.74rem">${escapeHtml(t('sumWDry'))}</label>
+        <input type="number" id="wDrySpell" value="${_summerWeights.drySpell}" min="0" max="100" step="1" onchange="recalcSummerWeights()">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="wSpi" style="font-size:0.74rem">${escapeHtml(t('sumWSpi'))}</label>
+        <input type="number" id="wSpi" value="${_summerWeights.spi}" min="0" max="100" step="1" onchange="recalcSummerWeights()">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="wRainDays" style="font-size:0.74rem">${escapeHtml(t('sumWRainDays'))}</label>
+        <input type="number" id="wRainDays" value="${_summerWeights.rainDays}" min="0" max="100" step="1" onchange="recalcSummerWeights()">
+      </div>
+    </div>
+    <div style="font-size:0.74rem;color:var(--muted)">
+      ${escapeHtml(t('sumNormDisplay', {
+        d: (normW.deficit * 100).toFixed(1),
+        dr: (normW.drySpell * 100).toFixed(1),
+        s: (normW.spi * 100).toFixed(1),
+        r: (normW.rainDays * 100).toFixed(1)
+      }))}
+    </div>
+  </div>`;
+
+  const freqRows = [
+    { sevLabel: getClassName('Mild'), sevN: classCounts.mild, spiCat: 'Near normal or wetter', spiN: spiCounts['Near normal or wetter'] },
+    { sevLabel: getClassName('Moderate'), sevN: classCounts.mod, spiCat: 'Moderate', spiN: spiCounts['Moderate'] },
+    { sevLabel: getClassName('Severe'), sevN: classCounts.sev, spiCat: 'Severe', spiN: spiCounts['Severe'] },
+    { sevLabel: getClassName('Extreme'), sevN: classCounts.ext, spiCat: 'Extreme', spiN: spiCounts['Extreme'] }
+  ].map(r => `<tr>
+    <td>${escapeHtml(r.sevLabel)}</td>
+    <td><b>${r.sevN}</b></td>
+    <td>${pct1(r.sevN)}%</td>
+    <td>${escapeHtml(getSpiCategoryLabel(r.spiCat))}</td>
+    <td><b>${r.spiN}</b></td>
+    <td>${pct1(r.spiN)}%</td>
+  </tr>`).join('');
+
+  const freqTableHtml = `
+  <div class="section-title" style="margin-top:14px">${escapeHtml(t('sumFreqTitle'))}</div>
+  <div style="overflow-x:auto">
+  <table style="min-width:460px">
+    <thead><tr>
+      <th>${escapeHtml(t('sumFreqSeverityCol'))}</th>
+      <th>${escapeHtml(t('sumFreqCountCol'))}</th>
+      <th>${escapeHtml(t('sumFreqPctCol'))}</th>
+      <th>${escapeHtml(t('sumFreqSpiCol'))}</th>
+      <th>${escapeHtml(t('sumFreqCountCol'))}</th>
+      <th>${escapeHtml(t('sumFreqPctCol'))}</th>
+    </tr></thead>
+    <tbody>${freqRows}</tbody>
+  </table>
+  </div>
+  <p style="font-size:0.75rem;color:var(--muted);margin:6px 0 12px">${escapeHtml(t('sumFreqNote'))}</p>`;
+
+  const yearlySpiRowsHtml = (yearlySummerRows || []).map(r => `<tr>
+    <td><b>${r.year}</b></td>
+    <td>${r.rain.toFixed(1)} mm</td>
+    <td>${r.drySpell} d</td>
+    <td>${r.spi.toFixed(2)} ${spiCatBadge(r.spi)}</td>
+    <td>${r.score.toFixed(1)} ${classBadge(r.cls)}</td>
+  </tr>`).join('');
+
+  const yearlySpiBox = `
+  <div class="collapsible" style="margin-bottom:12px">
+    <button class="collapsible-btn" onclick="toggleCollapse(this)" aria-expanded="false">${escapeHtml(t('sumYearlySpiTitle'))} <span>▼</span></button>
+    <div class="collapsible-body">
+      <div style="overflow-x:auto;margin-top:8px">
+      <table style="min-width:440px">
+        <thead><tr>
+          <th>${escapeHtml(t('thYear'))}</th>
+          <th>${escapeHtml(t('thSummerRain'))}</th>
+          <th>${escapeHtml(t('thDrySpell'))}</th>
+          <th>${escapeHtml(t('thSpiCat'))}</th>
+          <th>${escapeHtml(t('thStressScore'))}</th>
+        </tr></thead>
+        <tbody>${yearlySpiRowsHtml}</tbody>
+      </table>
+      </div>
+    </div>
+  </div>`;
+
   const survivalMsg = summerData.survivalOk
     ? `<div class="alert alert-ok">${t('sumSurvivalOk', { size: tankSize.toFixed(1), days: summerData.worstDry })}</div>`
     : `<div class="alert alert-danger">${t('sumSurvivalFail', { size: tankSize.toFixed(1), survived: summerData.survivedDays, worst: summerData.worstDry, extra: summerData.extraStorage.toFixed(1) })}</div>`;
@@ -2862,25 +3511,25 @@ function renderSummer(summerData, tankSize) {
     <div class="heatmap-meta" id="heatMapMeta"></div>
   </div>`;
 
-  return `${heatMapHtml}
+  return `${disclaimerHtml}${heatMapHtml}
   <div class="section-title">${escapeHtml(t('summerTitle'))}</div>
   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
     <span style="font-size:1.1rem;font-weight:700">${escapeHtml(t('stressScoreLabel', { score: sc.toFixed(0) }))}</span>
     <span class="stress-badge ${badgeClass}">${rating}</span>
   </div>
-  <p style="font-size:0.75rem;color:var(--muted);margin-bottom:12px">
-    ${escapeHtml(t('summerWeights'))}
-  </p>
+  ${weightsBox}
   <div class="stat-grid">
     <div class="stat-card"><div class="stat-val">${summerData.p10Rain.toFixed(0)}–${summerData.p90Rain.toFixed(0)} mm</div><div class="stat-label">${escapeHtml(t('sumRainRange'))}</div></div>
     <div class="stat-card"><div class="stat-val">${escapeHtml(t('daysVal', { days: summerData.meanDrySpell.toFixed(0) }))}</div><div class="stat-label">${escapeHtml(t('sumMeanDry'))}</div></div>
     <div class="stat-card"><div class="stat-val">${summerData.p10DrySpell.toFixed(0)}–${summerData.p90DrySpell.toFixed(0)} d</div><div class="stat-label">${escapeHtml(t('sumDryRange'))}</div></div>
-    <div class="stat-card"><div class="stat-val">${summerData.worstSPI.toFixed(2)}</div><div class="stat-label">${escapeHtml(t('sumWorstSpi', { mean: summerData.meanSPI.toFixed(2) }))}</div></div>
+    <div class="stat-card"><div class="stat-val">${summerData.worstSPI.toFixed(2)} ${spiCatBadge(summerData.worstSPI)}</div><div class="stat-label">${escapeHtml(t('sumWorstSpi', { mean: summerData.meanSPI.toFixed(2) }))}</div></div>
     <div class="stat-card"><div class="stat-val">${escapeHtml(t('daysVal', { days: summerData.meanRainDays.toFixed(1) }))}</div><div class="stat-label">${escapeHtml(t('sumRainDays'))}</div></div>
     <div class="stat-card"><div class="stat-val">${summerData.deficit.toFixed(0)} mm</div><div class="stat-label">${escapeHtml(t('sumDeficit'))}</div></div>
   </div>
   <div class="section-title" style="margin-top:14px">${escapeHtml(t('sumClassTitle'))}</div>
   ${classBars}
+  ${freqTableHtml}
+  ${yearlySpiBox}
   <p style="font-size:0.8rem;color:var(--muted);margin:8px 0">${t('sumDryNote', { n: summerData.longDryYears, days: summerData.longDryThreshold })}</p>
   <div class="section-title" style="margin-top:14px">${escapeHtml(t('sumSurvivalTitle'))}</div>
   ${survivalMsg}
@@ -2938,7 +3587,36 @@ function classBadge(cls) {
   return `<span class="stress-badge ${map[cls] || 'stress-mild'}" style="font-size:0.74rem;padding:2px 8px;margin-left:0">${escapeHtml(getClassName(cls))}</span>`;
 }
 
-function computeSummerScoreForYear(rainY, dryY, rdY, meanRef, stdRef) {
+function getSpiCategory(spi) {
+  if (spi <= -2.0) return 'Extreme';
+  if (spi <= -1.5) return 'Severe';
+  if (spi <= -1.0) return 'Moderate';
+  return 'Near normal or wetter';
+}
+
+function getSpiCategoryLabel(cat) {
+  const map = {
+    'Near normal or wetter': 'spiCatNearNormal',
+    'Moderate': 'spiCatModerate',
+    'Severe': 'spiCatSevere',
+    'Extreme': 'spiCatExtreme'
+  };
+  return t(map[cat] || 'spiCatNearNormal');
+}
+
+function spiCatBadge(spi) {
+  const cat = getSpiCategory(spi);
+  const clsMap = {
+    'Near normal or wetter': 'stress-mild',
+    'Moderate': 'stress-mod',
+    'Severe': 'stress-sev',
+    'Extreme': 'stress-ext'
+  };
+  return `<span class="stress-badge ${clsMap[cat]}" style="font-size:0.72rem;padding:2px 7px;margin-left:4px">${escapeHtml(getSpiCategoryLabel(cat))}</span>`;
+}
+
+function computeSummerScoreForYear(rainY, dryY, rdY, meanRef, stdRef, weights = null) {
+  const w = weights || getNormalizedWeights();
   const defPct = meanRef > 0
     ? Math.min(100, Math.max(0, ((meanRef - rainY) / meanRef) * 100))
     : 100;
@@ -2946,7 +3624,7 @@ function computeSummerScoreForYear(rainY, dryY, rdY, meanRef, stdRef) {
   const dryNorm = Math.min(100, (dryY / 92) * 100);
   const spiNorm = Math.min(100, Math.max(0, -spiY * 40));
   const rdNorm  = Math.min(100, Math.max(0, (1 - rdY / 20) * 100));
-  return defPct * 0.30 + dryNorm * 0.25 + spiNorm * 0.25 + rdNorm * 0.20;
+  return defPct * w.deficit + dryNorm * w.drySpell + spiNorm * w.spi + rdNorm * w.rainDays;
 }
 
 function computeSummerBacktest(summerTotals, drySpells, rainDaysCounts, yearLabels, obsScores) {
@@ -2970,10 +3648,11 @@ function computeSummerBacktest(summerTotals, drySpells, rainDaysCounts, yearLabe
     const stdTrain  = Math.sqrt(trainRain.reduce((a, b) => a + (b - meanTrain) ** 2, 0) / y) || 1;
 
     // Score each earlier year using only the causal training baseline
+    const w = getNormalizedWeights();
     let trainScoreSum = 0;
     for (let k = 0; k < y; k++) {
       trainScoreSum += computeSummerScoreForYear(
-        summerTotals[k], drySpells[k], rainDaysCounts[k], meanTrain, stdTrain
+        summerTotals[k], drySpells[k], rainDaysCounts[k], meanTrain, stdTrain, w
       );
     }
     const predScore = trainScoreSum / y;
@@ -3178,7 +3857,169 @@ function renderHouseholdValidationSection() {
   </div>`;
 }
 
-function renderValidation(backtest, roofArea, roofType) {
+function buildTabDataLineHtml(d) {
+  if (!d || !d.rainSeries) return '';
+  return `<div class="tab-data-line">${escapeHtml(t('tabDataLine', {
+    lat: d.lat.toFixed(3),
+    lon: d.lon.toFixed(3),
+    start: d.rainSeries.startYear,
+    end: d.rainSeries.endYear
+  }))}</div>`;
+}
+
+let _sensState = {
+  runoffDeltas: [-0.05, 0, 0.05],
+  effVals: [0.75, 0.85, 0.90],
+  demandMults: [0.8, 1.0, 1.2]
+};
+
+function onSensitivityToggle() {
+  const rd = [...document.querySelectorAll('.sens-rd:checked')].map(el => parseFloat(el.value));
+  const ef = [...document.querySelectorAll('.sens-ef:checked')].map(el => parseFloat(el.value));
+  const dm = [...document.querySelectorAll('.sens-dm:checked')].map(el => parseFloat(el.value));
+  _sensState.runoffDeltas = rd.length ? rd : [0];
+  _sensState.effVals = ef.length ? ef : [0.85];
+  _sensState.demandMults = dm.length ? dm : [1.0];
+  const el = document.getElementById('sensitivityResultsWrap');
+  if (el && _lastRenderData) el.innerHTML = computeSensitivityResultsHtml(_lastRenderData);
+}
+
+function computeSensitivityResultsHtml(d) {
+  const { rainSeries, roofArea, runoffCoeff, systemEff, firstFlushMm, dailyDemandL, annualRain, persons, soilType, gwDepth } = d;
+  const rScore = Math.min(100, (annualRain / 600) * 100);
+  const rpScore = Math.min(100, (roofArea / persons / 15) * 100);
+  const soilScore = SOIL_SCORE[soilType];
+  const gwScore = gwDepth <= 5 ? 20 : gwDepth <= 10 ? 50 : gwDepth <= 20 ? 75 : 100;
+
+  const scenarios = [];
+  for (const dC of _sensState.runoffDeltas) {
+    for (const eff of _sensState.effVals) {
+      for (const dMult of _sensState.demandMults) {
+        const c = Math.min(1.0, Math.max(0.10, runoffCoeff + dC));
+        const demL = dailyDemandL * dMult;
+        const annDemL = demL * 365;
+        const annYieldL = d.effAnnualRain * roofArea * c * eff;
+        const demCovScore = Math.min(100, (annYieldL / Math.max(1, annDemL)) * 100);
+        const feas = rScore * 0.30 + rpScore * 0.20 + soilScore * 0.20 + gwScore * 0.15 + demCovScore * 0.15;
+        const autoRes = autoSizeTank(rainSeries, roofArea, c, demL, eff, firstFlushMm);
+        const isBase = Math.abs(dC) < 1e-6 && Math.abs(eff - systemEff) < 1e-6 && Math.abs(dMult - 1.0) < 1e-6;
+        scenarios.push({
+          dC, c, eff, dMult, feas,
+          covPct: autoRes.coverage * 100,
+          tankM3: autoRes.size,
+          isBase
+        });
+      }
+    }
+  }
+
+  // If current systemEff isn't in the selected effVals, prepend the exact current base case so it's always visible and marked
+  if (!scenarios.some(s => s.isBase)) {
+    const annDemL = dailyDemandL * 365;
+    const annYieldL = d.effAnnualRain * roofArea * runoffCoeff * systemEff;
+    const demCovScore = Math.min(100, (annYieldL / Math.max(1, annDemL)) * 100);
+    const feas = rScore * 0.30 + rpScore * 0.20 + soilScore * 0.20 + gwScore * 0.15 + demCovScore * 0.15;
+    const autoRes = autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandL, systemEff, firstFlushMm);
+    scenarios.unshift({
+      dC: 0, c: runoffCoeff, eff: systemEff, dMult: 1.0, feas,
+      covPct: autoRes.coverage * 100,
+      tankM3: autoRes.size,
+      isBase: true
+    });
+  }
+
+  const feasMin = Math.min(...scenarios.map(s => s.feas)).toFixed(1);
+  const feasMax = Math.max(...scenarios.map(s => s.feas)).toFixed(1);
+  const covMin = Math.min(...scenarios.map(s => s.covPct)).toFixed(1);
+  const covMax = Math.max(...scenarios.map(s => s.covPct)).toFixed(1);
+  const tankMin = Math.min(...scenarios.map(s => s.tankM3)).toFixed(1);
+  const tankMax = Math.max(...scenarios.map(s => s.tankM3)).toFixed(1);
+
+  const rowsHtml = scenarios.map(s => {
+    const dcStr = s.dC === 0 ? '0' : (s.dC > 0 ? `+${s.dC.toFixed(2)}` : s.dC.toFixed(2));
+    const dmStr = s.dMult === 1 ? '0%' : (s.dMult > 1 ? '+20%' : '-20%');
+    const baseTag = s.isBase ? ` <span class="active-pill">${escapeHtml(t('sensBaseCase'))}</span>` : '';
+    return `<tr style="${s.isBase ? 'background:rgba(212,175,55,0.12);font-weight:700' : ''}">
+      <td>C ${s.c.toFixed(2)} (${dcStr}) · η ${s.eff.toFixed(2)} · Dem ${dmStr}${baseTag}</td>
+      <td>${s.feas.toFixed(1)}</td>
+      <td>${s.covPct.toFixed(1)}%</td>
+      <td>${s.tankM3.toFixed(1)} m³</td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div style="background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;margin:10px 0;font-size:0.8rem">
+    <div style="font-weight:700;color:var(--gold);margin-bottom:4px">${escapeHtml(t('sensRangeTitle'))}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <span>${escapeHtml(t('sensFeasRange', { min: feasMin, max: feasMax }))}</span>
+      <span>${escapeHtml(t('sensCovRange', { min: covMin, max: covMax }))}</span>
+      <span>${escapeHtml(t('sensTankRange', { min: tankMin, max: tankMax }))}</span>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+  <table style="min-width:460px">
+    <thead><tr>
+      <th>${escapeHtml(t('thScenario'))}</th>
+      <th>${escapeHtml(t('thFeasScore'))}</th>
+      <th>${escapeHtml(t('thCoverage'))}</th>
+      <th>${escapeHtml(t('thRecTank'))}</th>
+    </tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  </div>`;
+}
+
+function renderValidation(backtest, roofArea, roofType, d = null) {
+  const disclaimerHtml = `<div class="disclaimer-permanent" role="note">⚠️ ${escapeHtml(t('permDisclaimer'))}</div>`;
+
+  const nasaTime = d?.rainSeries?.fetchedAt ? new Date(d.rainSeries.fetchedAt).toLocaleString() : '—';
+  const meteo7Time = d?.forecastState?.fetchedAt ? new Date(d.forecastState.fetchedAt).toLocaleString() : '—';
+  const meteoTempTime = (typeof _heatGridState !== 'undefined' && _heatGridState?.fetchedAt)
+    ? new Date(_heatGridState.fetchedAt).toLocaleString()
+    : t('valSrcNotLoaded');
+
+  const sourcesLimitationsHtml = `
+  <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:0.82rem;line-height:1.6">
+    <div class="section-title" style="margin-top:0">${escapeHtml(t('valSourcesTitle'))}</div>
+    <ul style="margin:6px 0 0 18px;padding:0">
+      <li>${escapeHtml(t('valSrcNasa', { start: d?.rainSeries?.startYear || 2006, end: d?.rainSeries?.endYear || 2025, time: nasaTime }))}</li>
+      <li>${escapeHtml(t('valSrcMeteo7', { time: meteo7Time }))}</li>
+      <li>${escapeHtml(t('valSrcMeteoTemp', { time: meteoTempTime }))}</li>
+      <li>${escapeHtml(t('valLimGauge'))}</li>
+      <li>${escapeHtml(t('valLimSeverity'))}</li>
+      <li>${escapeHtml(t('valLimCosts'))}</li>
+      <li>${escapeHtml(t('valLimScope'))}</li>
+    </ul>
+  </div>
+  <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:0.8rem;line-height:1.5">
+    <div style="font-weight:700;color:var(--gold);margin-bottom:4px">${escapeHtml(t('valStandardsTitle'))}</div>
+    <div>• ${escapeHtml(t('valStd1'))}</div>
+    <div>• ${escapeHtml(t('valStd2'))}</div>
+    <div style="color:var(--muted);margin-top:4px;font-style:italic">${escapeHtml(t('valStdNote'))}</div>
+  </div>`;
+
+  const sensPanelHtml = d ? `
+  <div class="collapsible" style="margin-bottom:14px">
+    <button class="collapsible-btn" onclick="toggleCollapse(this)" aria-expanded="false">
+      ${escapeHtml(t('sensBtn'))} <span>▼</span>
+    </button>
+    <div class="collapsible-body">
+      <p style="font-size:0.78rem;color:var(--muted);margin:8px 0">${escapeHtml(t('sensDesc'))}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.78rem;margin-bottom:8px">
+        <div><b>Runoff Δ:</b>
+          ${[-0.05, 0, 0.05].map(v => `<label style="display:inline-flex;align-items:center;gap:3px;margin-right:6px"><input type="checkbox" class="sens-rd" value="${v}" ${_sensState.runoffDeltas.includes(v)?'checked':''} onchange="onSensitivityToggle()"> ${v>0?'+'+v.toFixed(2):v}</label>`).join('')}
+        </div>
+        <div><b>Efficiency:</b>
+          ${[0.75, 0.85, 0.90].map(v => `<label style="display:inline-flex;align-items:center;gap:3px;margin-right:6px"><input type="checkbox" class="sens-ef" value="${v}" ${_sensState.effVals.includes(v)?'checked':''} onchange="onSensitivityToggle()"> ${v.toFixed(2)}</label>`).join('')}
+        </div>
+        <div><b>Demand:</b>
+          ${[0.8, 1.0, 1.2].map(v => `<label style="display:inline-flex;align-items:center;gap:3px;margin-right:6px"><input type="checkbox" class="sens-dm" value="${v}" ${_sensState.demandMults.includes(v)?'checked':''} onchange="onSensitivityToggle()"> ${v===1?'0%':v>1?'+20%':'-20%'}</label>`).join('')}
+        </div>
+      </div>
+      <div id="sensitivityResultsWrap">${computeSensitivityResultsHtml(d)}</div>
+    </div>
+  </div>` : '';
+
   const cmHeader = STRESS_CLASSES.map(c => `<th>${escapeHtml(t('valPredPrefix', { cls: getClassName(c) }))}</th>`).join('');
   const cmRows = STRESS_CLASSES.map(obs => {
     const cells = STRESS_CLASSES.map(pred => {
@@ -3200,6 +4041,9 @@ function renderValidation(backtest, roofArea, roofType) {
   </tr>`).join('');
 
   return `
+  ${disclaimerHtml}
+  ${sourcesLimitationsHtml}
+  ${sensPanelHtml}
   <div class="section-title">${escapeHtml(t('val1Title'))}</div>
   <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px">
     ${t('val1Desc')}
@@ -3272,15 +4116,19 @@ function renderValidation(backtest, roofArea, roofType) {
 // =====================================================================
 function calcDailyYield() {
   if (!_lastResult) return;
-  const { roofArea, runoffCoeff } = _lastResult;
+  const { roofArea, runoffCoeff, systemEff, firstFlushMm } = _lastResult;
   const rainMm = parseFloat(document.getElementById('yDailyRain')?.value) || 0;
-  const yieldL = rainMm * roofArea * runoffCoeff * 0.85;
+  const effRain = rainMm > 0 ? Math.max(0, rainMm - firstFlushMm) : 0;
+  const yieldL = effRain * roofArea * runoffCoeff * systemEff;
   const el = document.getElementById('yDailyResult');
   if (el) el.innerHTML = t('yieldDailyResult', {
     yield: yieldL.toFixed(1),
     rain: rainMm,
+    effRain: effRain.toFixed(1),
+    ff: firstFlushMm,
     area: roofArea,
-    coeff: runoffCoeff
+    coeff: runoffCoeff.toFixed(2),
+    eff: systemEff.toFixed(2)
   });
 }
 
@@ -3364,18 +4212,19 @@ function renderAllFromLastData() {
     payback: d.payback,
     stressScore: d.summerData.stressScore
   };
-  document.getElementById('tab1').innerHTML = renderFeasibility(d.scores, d.totalScore, insights);
-  document.getElementById('tab2').innerHTML = renderYield(d.annualYieldL, d.monthlyYield, d.annualDemand, d.usedLAnnual, d.roofArea, d.runoffCoeff, d.roofType, d.monthlyRain);
-  document.getElementById('tab3').innerHTML = renderTank(d.tankSize, d.autoSized, d.rechargePitVol, d.pitDiam, d.pitDepth, d.drainHrs, d.costTank, d.costPit, d.costFilter, d.totalCost, d.payback, d.soilType, d.roofArea, d.runoffCoeff);
-  document.getElementById('tab4').innerHTML = renderSim(d.sim, d.tankSize, d.autoSizeResult, d.dailyDemandL);
+  const dataLine = buildTabDataLineHtml(d);
+  document.getElementById('tab1').innerHTML = renderFeasibility(d.scores, d.totalScore, insights) + dataLine;
+  document.getElementById('tab2').innerHTML = renderYield(d.annualYieldL, d.monthlyYield, d.annualDemand, d.usedLAnnual, d.roofArea, d.runoffCoeff, d.roofType, d.monthlyRain, { systemEff: d.systemEff, firstFlushMm: d.firstFlushMm, effAnnualRain: d.effAnnualRain, city: d.city }) + dataLine;
+  document.getElementById('tab3').innerHTML = renderTank(d.tankSize, d.autoSized, d.rechargePitVol, d.pitDiam, d.pitDepth, d.drainHrs, d.costTank, d.costPit, d.costFilter, d.totalCost, d.payback, d.soilType, d.roofArea, d.runoffCoeff, { systemEff: d.systemEff, autoSizeResult: d.autoSizeResult, drySpellResult: d.drySpellResult, sizingMethod: d.sizingMethod, drySpellDays: d.drySpellDays, dailyDemandL: d.dailyDemandL }) + dataLine;
+  document.getElementById('tab4').innerHTML = renderSim(d.sim, d.tankSize, d.autoSizeResult, d.dailyDemandL) + dataLine;
   document.getElementById('tab5').innerHTML = `
     <div class="section-title">${escapeHtml(t('chartATitle'))}</div>
     <div class="chart-wrap">${buildBarChart(d.monthlyYield, d.monthlyDemand)}</div>
     <div class="section-title" style="margin-top:16px">${escapeHtml(t('chartBTitle', { year: d.medianYearLabel }))}</div>
-    <div class="chart-wrap">${buildTankChart(d.medianTankLevel, d.tankSize * 1000)}</div>`;
-  document.getElementById('tab6').innerHTML = renderSummer(d.summerData, d.tankSize);
-  document.getElementById('tab7').innerHTML = renderForecast(d.tankSize, d.annualDemand, d.forecastState);
-  document.getElementById('tab8').innerHTML = renderValidation(d.backtestData, d.roofArea, d.roofType);
+    <div class="chart-wrap">${buildTankChart(d.medianTankLevel, d.tankSize * 1000)}</div>` + dataLine;
+  document.getElementById('tab6').innerHTML = renderSummer(d.summerData, d.tankSize) + dataLine;
+  document.getElementById('tab7').innerHTML = renderForecast(d.tankSize, d.annualDemand, d.forecastState) + dataLine;
+  document.getElementById('tab8').innerHTML = renderValidation(d.backtestData, d.roofArea, d.roofType, d) + dataLine;
   renderHouseholdValidationSection();
 
   if (document.getElementById('tab6')?.classList.contains('active')) {
@@ -3446,33 +4295,45 @@ async function calculate(forceRefresh = false, openFeasibility = false) {
   if (errEl) errEl.style.display = 'none';
 
   const { monthlyRain, dailyRain, dailyMonth, dailyYearIdx, yearLabels, yearCount } = rainSeries;
-  const runoffCoeff = RUNOFF[roofType];
+  const { runoffCoeff, systemEff, firstFlushMm, sizingMethod, drySpellDays } = getAssumptions();
   const dailyDemandL = persons * perPerson;
+
+  // Effective monthly rainfall after first-flush diversion on every rain day
+  const effMonthSums = new Float64Array(12);
+  for (let i = 0; i < dailyRain.length; i++) {
+    const r = dailyRain[i];
+    if (r > 0) {
+      effMonthSums[dailyMonth[i]] += Math.max(0, r - firstFlushMm);
+    }
+  }
+  const effMonthlyRain = Array.from(effMonthSums, s => s / Math.max(1, yearCount));
+
   const annualRain = monthlyRain.reduce((a, b) => a + b, 0);
-  const annualYieldL = annualRain * roofArea * runoffCoeff * 0.85;
+  const effAnnualRain = effMonthlyRain.reduce((a, b) => a + b, 0);
+  const annualYieldL = effAnnualRain * roofArea * runoffCoeff * systemEff;
   const annualDemand = dailyDemandL * 365;
 
   // --- Monthly yield ---
-  const monthlyYield = monthlyRain.map(r => r * roofArea * runoffCoeff * 0.85);
+  const monthlyYield = effMonthlyRain.map(r => r * roofArea * runoffCoeff * systemEff);
   const monthlyDemand = MONTH_DAYS.map(d => dailyDemandL * d);
 
-  // --- Auto-size or use override ---
+  // --- Auto-size (both Coverage and Dry-spell methods) or use override ---
   const autoSized = tankOverride === 0;
-  let autoSizeResult = null;
+  const autoSizeResult = autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandL, systemEff, firstFlushMm);
+  const drySpellResult = calcDrySpellTank(dailyDemandL, drySpellDays);
   let tankSize;
   if (autoSized) {
-    autoSizeResult = autoSizeTank(rainSeries, roofArea, runoffCoeff, dailyDemandL);
-    tankSize = autoSizeResult.size;
+    tankSize = sizingMethod === 'dryspell' ? drySpellResult.size : autoSizeResult.size;
   } else {
     tankSize = Math.max(0.5, tankOverride);
   }
 
   // --- Full simulation with seasonal demand (+20% Mar-May) ---
-  const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandL, tankSize);
+  const sim = simulateBalance(rainSeries, roofArea, runoffCoeff, dailyDemandL, tankSize, systemEff, firstFlushMm);
 
   // --- Recharge pit (25 mm design storm + soil infiltration rate) ---
   const designStormMm = 25;
-  const rechargePitVol = Math.max(0.25, (designStormMm * roofArea * runoffCoeff * 0.85) / 1000);
+  const rechargePitVol = Math.max(0.25, (designStormMm * roofArea * runoffCoeff * systemEff) / 1000);
   const pitDepth = rechargePitVol > 4 ? 1.5 : 1.0;
   const pitDiam = Math.sqrt((4 * rechargePitVol) / (Math.PI * pitDepth));
   const infRate = INFIL[soilType];
@@ -3532,15 +4393,30 @@ async function calculate(forceRefresh = false, openFeasibility = false) {
   const longDryThreshold = Math.round(meanDrySpell * 1.5);
   const longDryYears = drySpells.filter(d => d > longDryThreshold).length;
 
+  const spiCounts = { 'Near normal or wetter': 0, 'Moderate': 0, 'Severe': 0, 'Extreme': 0 };
+  spiVals.forEach(s => { spiCounts[getSpiCategory(s)]++; });
+
+  const normW = getNormalizedWeights();
   const yearScores = [];
   const classCounts = { mild: 0, mod: 0, sev: 0, ext: 0 };
+  const yearlySummerRows = [];
   for (let y = 0; y < years; y++) {
-    const yScore = computeSummerScoreForYear(summerTotals[y], drySpells[y], rainDaysCounts[y], historicalMeanSummer, stdSummer);
+    const yScore = computeSummerScoreForYear(summerTotals[y], drySpells[y], rainDaysCounts[y], historicalMeanSummer, stdSummer, normW);
     yearScores.push(yScore);
     if (yScore <= 25) classCounts.mild++;
     else if (yScore <= 50) classCounts.mod++;
     else if (yScore <= 75) classCounts.sev++;
     else classCounts.ext++;
+    yearlySummerRows.push({
+      year: yearLabels[y],
+      rain: summerTotals[y],
+      drySpell: drySpells[y],
+      rainDays: rainDaysCounts[y],
+      spi: spiVals[y],
+      spiCat: getSpiCategory(spiVals[y]),
+      score: yScore,
+      cls: scoreToClass(yScore)
+    });
   }
   const stressScore = yearScores.reduce((a, b) => a + b, 0) / years;
 
@@ -3561,9 +4437,10 @@ async function calculate(forceRefresh = false, openFeasibility = false) {
     meanDrySpell, p10DrySpell: p10DS, p90DrySpell: p90DS,
     meanSummer, p10Rain, p90Rain,
     meanSPI, worstSPI, meanRainDays, deficit,
-    stressScore, classCounts, years,
+    stressScore, classCounts, spiCounts, yearlySummerRows, years,
     longDryYears, longDryThreshold,
-    worstDry, survivedDays, survivalOk, extraStorage
+    worstDry, survivedDays, survivalOk, extraStorage,
+    summerTotals, drySpells, rainDaysCounts, yearLabels, historicalMeanSummer, stdSummer
   };
 
   // --- Back-test summer severity ---
@@ -3579,12 +4456,12 @@ async function calculate(forceRefresh = false, openFeasibility = false) {
   const usedLAnnual = (sim.totalDemand - sim.totalShortfall) / years;
 
   // Store for 7-day forecast, cost recalc & language re-render
-  _lastResult = { tankSize, annualDemand, dailyDemandL, roofArea, runoffCoeff, rechargePitVol, annualSaved, city, lat, lon, forecastState };
+  _lastResult = { tankSize, annualDemand, dailyDemandL, roofArea, runoffCoeff, systemEff, firstFlushMm, rechargePitVol, annualSaved, city, lat, lon, forecastState };
   _lastRenderData = {
-    rainSeries, forecastState, city, lat, lon, persons,
+    rainSeries, forecastState, city, lat, lon, persons, gwDepth,
     scores, totalScore,
-    annualYieldL, monthlyYield, monthlyDemand, annualDemand, usedLAnnual, roofArea, runoffCoeff, roofType, monthlyRain,
-    tankSize, autoSized, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType,
+    annualYieldL, monthlyYield, monthlyDemand, annualDemand, usedLAnnual, roofArea, runoffCoeff, systemEff, firstFlushMm, roofType, monthlyRain, effMonthlyRain, annualRain, effAnnualRain,
+    tankSize, autoSized, sizingMethod, drySpellDays, drySpellResult, rechargePitVol, pitDiam, pitDepth, drainHrs, costTank, costPit, costFilter, totalCost, payback, soilType,
     sim, autoSizeResult, dailyDemandL,
     medianYearLabel: yearLabels[medianYearIdx], medianTankLevel,
     summerData, backtestData
@@ -3643,7 +4520,7 @@ async function refreshForecastOnly() {
 
 function runForecast() {
   if (!_lastResult) return;
-  const { tankSize, dailyDemandL, roofArea, runoffCoeff } = _lastResult;
+  const { tankSize, dailyDemandL, roofArea, runoffCoeff, systemEff, firstFlushMm } = _lastResult;
   const curLEl = document.getElementById('currentTank');
   if (!curLEl) return;
   const parsedCur = parseFloat(curLEl.value);
@@ -3655,7 +4532,8 @@ function runForecast() {
   let alerts = '';
 
   rains.forEach((rain, i) => {
-    const pot = rain * roofArea * runoffCoeff * 0.85;
+    const effRain = rain > 0 ? Math.max(0, rain - firstFlushMm) : 0;
+    const pot = effRain * roofArea * runoffCoeff * systemEff;
     const prev = levels[i];
     const space = tankMaxL - prev;
     const harv = Math.min(pot, Math.max(0,space));
